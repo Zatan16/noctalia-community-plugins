@@ -1,6 +1,6 @@
 --!nonstrict
 
-local PANEL_ID = "blackbartblues/keymap:panel"
+local PANEL_ID = "zayaan/keymap:panel"
 
 local glyph = "keyboard"
 local showLabel = false

@@ -13,12 +13,12 @@ translations = json.loads((ROOT / "translations" / "en.json").read_text(encoding
 panel = (ROOT / "panel.luau").read_text(encoding="utf-8")
 
 assert catalog["schema"] == 1
-assert set(catalog["sources"]) == {"noctalia", "hyprland", "niri", "mangowc"}
+assert set(catalog["sources"]) == {"noctalia", "hyprland", "niri", "mangowc", "umbriel"}
 assert all(catalog["sources"][source]["revision"] for source in catalog["sources"])
 
 entries = catalog["entries"]
 counts = Counter(entry["source"] for entry in entries)
-assert counts == {"noctalia": 98, "hyprland": 51, "niri": 135, "mangowc": 78}, counts
+assert counts == {"noctalia": 98, "hyprland": 51, "niri": 135, "mangowc": 78, "umbriel": 188}, counts
 
 ids = [entry["id"] for entry in entries]
 assert len(ids) == len(set(ids)), "command-library ids must be unique"
@@ -47,6 +47,9 @@ for required_id in (
     "niri/toggle-overview",
     "mangowc/killclient",
     "mangowc/reload_config",
+    "umbriel/window-close",
+    "umbriel/overview-toggle",
+    "umbriel/workspace-switch",
 ):
     assert required_id in by_id, required_id
 
@@ -58,6 +61,8 @@ assert all(";" not in entry["template"] and "{" not in re.sub(r"\{\{[^}]+\}\}", 
            for entry in entries if entry["source"] == "niri")
 assert all("#" not in entry["template"]
            for entry in entries if entry["source"] == "mangowc")
+assert all(not entry["template"].startswith(("spawn ", "spawn-floating ")) or entry["id"] in {"umbriel/spawn", "umbriel/spawn-floating"}
+           for entry in entries if entry["source"] == "umbriel")
 
 # The retained UI deliberately renders only a small result window and passes
 # closures directly instead of registering callback names in the script global

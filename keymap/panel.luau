@@ -1321,7 +1321,8 @@ end
 
 local function commandLibraryCompositorSource()
   local compositor = normalized(snapshot.compositor)
-  if compositor == "hyprland" or compositor == "niri" or compositor == "mangowc" then
+  if compositor == "hyprland" or compositor == "niri" or compositor == "mangowc"
+    or compositor == "umbriel" then
     return compositor
   end
   return ""
@@ -1528,8 +1529,9 @@ local function creatorForm(index)
 
   local hintKey = isEditing and "panel.editor.hint" or (viewMode == "list" and "panel.creator.list_hint" or (
     compositor == "hyprland" and "panel.creator.hyprland_hint" or (
-    compositor == "niri" and "panel.creator.niri_hint" or "panel.creator.mangowc_hint"
-  )))
+    compositor == "niri" and "panel.creator.niri_hint" or (
+    compositor == "umbriel" and "panel.creator.umbriel_hint" or "panel.creator.mangowc_hint"
+  ))))
 
   local categoryControl = ui.select({
     key = "creator-category-" .. tostring(creatorRevision), options = options,
@@ -2080,8 +2082,12 @@ local function openBindEditor(bind, categoryName)
   end
   creatorActivation = asString(bind.activation, bind.release == true and "release" or "press")
   creatorCommand = asString(bind.command)
-  creatorCommandKind = editingCapabilities.native_spawn == true
-    and asString(bind.command_kind, "native") or "shell"
+  if normalized(snapshot.compositor) == "umbriel" then
+    creatorCommandKind = asString(bind.command_kind, "shell")
+  else
+    creatorCommandKind = editingCapabilities.native_spawn == true
+      and asString(bind.command_kind, "native") or "shell"
+  end
   creatorLibraryEntryId = ""
   creatorDescription = asString(bind.description)
   creatorContextCompositor = asString(snapshot.compositor)

@@ -1,14 +1,13 @@
-id = "blackbartblues/keymap"
+id = "zayaan/keymap"
 name = "Keymap"
 version = "1.5.2"
 plugin_api = 43
-author = "blackbartblues"
+author = "zayaan (fork of blackbartblues/keymap)"
 license = "MIT"
-deprecated = true
-dependencies = ["hyprctl", "Hyprland", "niri", "mango", "mmsg", "xdg-open"]
-tags = ["bar", "panel", "service", "hyprland", "niri", "mangowc", "productivity", "utility"]
+dependencies = ["hyprctl", "Hyprland", "niri", "mango", "mmsg", "umbriel", "xdg-open"]
+tags = ["bar", "panel", "service", "hyprland", "niri", "mangowc", "umbriel", "productivity", "utility"]
 icon = "keyboard"
-description = "View, create, organize, and edit Hyprland, Niri, and MangoWC keybindings."
+description = "View, create, organize, and edit Hyprland, Niri, MangoWC, and Umbriel keybindings."
 
 [[setting]]
 key = "compositor"
@@ -20,6 +19,7 @@ options = [
   { value = "hyprland", label_key = "settings.compositor.options.hyprland" },
   { value = "niri", label_key = "settings.compositor.options.niri" },
   { value = "mangowc", label_key = "settings.compositor.options.mangowc" },
+  { value = "umbriel", label_key = "settings.compositor.options.umbriel" },
 ]
 default = "auto"
 
@@ -46,6 +46,14 @@ label_key = "settings.mangowc_config.label"
 description_key = "settings.mangowc_config.description"
 default = "~/.config/mango/config.conf"
 visible_when = { key = "compositor", values = ["auto", "mangowc"] }
+
+[[setting]]
+key = "umbriel_config"
+type = "file"
+label_key = "settings.umbriel_config.label"
+description_key = "settings.umbriel_config.description"
+default = "~/.config/umbriel/config.toml"
+visible_when = { key = "compositor", values = ["auto", "umbriel"] }
 
 [[setting]]
 key = "merge_sequential"
@@ -235,3 +243,7 @@ entry = "mangowc_service.luau"
 [[service]]
 id = "writer-service"
 entry = "writer_service.luau"
+
+[[service]]
+id = "umbriel-service"
+entry = "umbriel_service.luau"

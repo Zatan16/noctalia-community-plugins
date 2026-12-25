@@ -12,6 +12,9 @@
     },
     "mangowc": {
       "revision": "mangowm/mango commit b5efdd24e76c3c9aa2300e626fe013fcd3617cca, parse_config.h and docs/bindings/keys.md"
+    },
+    "umbriel": {
+      "revision": "Umbriel 1.1.0 (0c577b6), docs/umbriel/actions and bundled config keybinds"
     }
   },
   "entries": [
@@ -2910,6 +2913,1510 @@
       "kind": "shell",
       "template": "noctalia msg workspace-alert-status",
       "usage": "workspace-alert-status"
+    },
+    {
+      "id": "umbriel/spawn",
+      "source": "umbriel",
+      "category": "applications",
+      "kind": "native",
+      "template": "spawn {{command}}",
+      "usage": "spawn <command>"
+    },
+    {
+      "id": "umbriel/spawn-floating",
+      "source": "umbriel",
+      "category": "applications",
+      "kind": "native",
+      "template": "spawn-floating {{command}}",
+      "usage": "spawn-floating <command>"
+    },
+    {
+      "id": "umbriel/screencast-clear",
+      "source": "umbriel",
+      "category": "casting",
+      "kind": "native",
+      "template": "screencast-clear",
+      "usage": "screencast-clear"
+    },
+    {
+      "id": "umbriel/screencast-follow-output",
+      "source": "umbriel",
+      "category": "casting",
+      "kind": "native",
+      "template": "screencast-follow-output",
+      "usage": "screencast-follow-output"
+    },
+    {
+      "id": "umbriel/screencast-follow-stop",
+      "source": "umbriel",
+      "category": "casting",
+      "kind": "native",
+      "template": "screencast-follow-stop",
+      "usage": "screencast-follow-stop"
+    },
+    {
+      "id": "umbriel/screencast-follow-window",
+      "source": "umbriel",
+      "category": "casting",
+      "kind": "native",
+      "template": "screencast-follow-window",
+      "usage": "screencast-follow-window"
+    },
+    {
+      "id": "umbriel/screencast-set-output",
+      "source": "umbriel",
+      "category": "casting",
+      "kind": "native",
+      "template": "screencast-set-output",
+      "usage": "screencast-set-output"
+    },
+    {
+      "id": "umbriel/screencast-set-window",
+      "source": "umbriel",
+      "category": "casting",
+      "kind": "native",
+      "template": "screencast-set-window",
+      "usage": "screencast-set-window"
+    },
+    {
+      "id": "umbriel/cursor-hide",
+      "source": "umbriel",
+      "category": "cursor",
+      "kind": "native",
+      "template": "cursor-hide",
+      "usage": "cursor-hide"
+    },
+    {
+      "id": "umbriel/cursor-show",
+      "source": "umbriel",
+      "category": "cursor",
+      "kind": "native",
+      "template": "cursor-show",
+      "usage": "cursor-show"
+    },
+    {
+      "id": "umbriel/output-sdr-white",
+      "source": "umbriel",
+      "category": "display",
+      "kind": "native",
+      "template": "output-sdr-white {{nits}}",
+      "usage": "output-sdr-white <nits>"
+    },
+    {
+      "id": "umbriel/zoom-in",
+      "source": "umbriel",
+      "category": "display",
+      "kind": "native",
+      "template": "zoom-in",
+      "usage": "zoom-in"
+    },
+    {
+      "id": "umbriel/zoom-out",
+      "source": "umbriel",
+      "category": "display",
+      "kind": "native",
+      "template": "zoom-out",
+      "usage": "zoom-out"
+    },
+    {
+      "id": "umbriel/zoom-reset",
+      "source": "umbriel",
+      "category": "display",
+      "kind": "native",
+      "template": "zoom-reset",
+      "usage": "zoom-reset"
+    },
+    {
+      "id": "umbriel/column-focus-first",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "column-focus-first",
+      "usage": "column-focus-first"
+    },
+    {
+      "id": "umbriel/column-focus-last",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "column-focus-last",
+      "usage": "column-focus-last"
+    },
+    {
+      "id": "umbriel/column-focus-tab",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "column-focus-tab {{index}}",
+      "usage": "column-focus-tab <index>"
+    },
+    {
+      "id": "umbriel/column-focus-tab-next",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "column-focus-tab-next",
+      "usage": "column-focus-tab-next"
+    },
+    {
+      "id": "umbriel/column-focus-tab-previous",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "column-focus-tab-previous",
+      "usage": "column-focus-tab-previous"
+    },
+    {
+      "id": "umbriel/output-focus-down",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "output-focus-down",
+      "usage": "output-focus-down"
+    },
+    {
+      "id": "umbriel/output-focus-left",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "output-focus-left",
+      "usage": "output-focus-left"
+    },
+    {
+      "id": "umbriel/output-focus-next",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "output-focus-next",
+      "usage": "output-focus-next"
+    },
+    {
+      "id": "umbriel/output-focus-previous",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "output-focus-previous",
+      "usage": "output-focus-previous"
+    },
+    {
+      "id": "umbriel/output-focus-right",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "output-focus-right",
+      "usage": "output-focus-right"
+    },
+    {
+      "id": "umbriel/output-focus-up",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "output-focus-up",
+      "usage": "output-focus-up"
+    },
+    {
+      "id": "umbriel/window-focus",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "window-focus {{window_id}}",
+      "usage": "window-focus <window-id>"
+    },
+    {
+      "id": "umbriel/window-focus-down",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "window-focus-down",
+      "usage": "window-focus-down"
+    },
+    {
+      "id": "umbriel/window-focus-last",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "window-focus-last",
+      "usage": "window-focus-last"
+    },
+    {
+      "id": "umbriel/window-focus-left",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "window-focus-left",
+      "usage": "window-focus-left"
+    },
+    {
+      "id": "umbriel/window-focus-next",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "window-focus-next",
+      "usage": "window-focus-next"
+    },
+    {
+      "id": "umbriel/window-focus-or-output-down",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "window-focus-or-output-down",
+      "usage": "window-focus-or-output-down"
+    },
+    {
+      "id": "umbriel/window-focus-or-output-left",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "window-focus-or-output-left",
+      "usage": "window-focus-or-output-left"
+    },
+    {
+      "id": "umbriel/window-focus-or-output-right",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "window-focus-or-output-right",
+      "usage": "window-focus-or-output-right"
+    },
+    {
+      "id": "umbriel/window-focus-or-output-up",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "window-focus-or-output-up",
+      "usage": "window-focus-or-output-up"
+    },
+    {
+      "id": "umbriel/window-focus-or-workspace-down",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "window-focus-or-workspace-down",
+      "usage": "window-focus-or-workspace-down"
+    },
+    {
+      "id": "umbriel/window-focus-or-workspace-up",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "window-focus-or-workspace-up",
+      "usage": "window-focus-or-workspace-up"
+    },
+    {
+      "id": "umbriel/window-focus-previous",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "window-focus-previous",
+      "usage": "window-focus-previous"
+    },
+    {
+      "id": "umbriel/window-focus-right",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "window-focus-right",
+      "usage": "window-focus-right"
+    },
+    {
+      "id": "umbriel/window-focus-switch-floating",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "window-focus-switch-floating",
+      "usage": "window-focus-switch-floating"
+    },
+    {
+      "id": "umbriel/window-focus-up",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "window-focus-up",
+      "usage": "window-focus-up"
+    },
+    {
+      "id": "umbriel/window-focus-warp",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "window-focus-warp {{window_id}}",
+      "usage": "window-focus-warp <window-id>"
+    },
+    {
+      "id": "umbriel/workspace-focus-last",
+      "source": "umbriel",
+      "category": "focus",
+      "kind": "native",
+      "template": "workspace-focus-last",
+      "usage": "workspace-focus-last"
+    },
+    {
+      "id": "umbriel/layout-master-count-decrease",
+      "source": "umbriel",
+      "category": "layout",
+      "kind": "native",
+      "template": "layout-master-count-decrease",
+      "usage": "layout-master-count-decrease"
+    },
+    {
+      "id": "umbriel/layout-master-count-increase",
+      "source": "umbriel",
+      "category": "layout",
+      "kind": "native",
+      "template": "layout-master-count-increase",
+      "usage": "layout-master-count-increase"
+    },
+    {
+      "id": "umbriel/layout-scroll-down",
+      "source": "umbriel",
+      "category": "layout",
+      "kind": "native",
+      "template": "layout-scroll-down",
+      "usage": "layout-scroll-down"
+    },
+    {
+      "id": "umbriel/layout-scroll-left",
+      "source": "umbriel",
+      "category": "layout",
+      "kind": "native",
+      "template": "layout-scroll-left",
+      "usage": "layout-scroll-left"
+    },
+    {
+      "id": "umbriel/layout-scroll-right",
+      "source": "umbriel",
+      "category": "layout",
+      "kind": "native",
+      "template": "layout-scroll-right",
+      "usage": "layout-scroll-right"
+    },
+    {
+      "id": "umbriel/layout-scroll-up",
+      "source": "umbriel",
+      "category": "layout",
+      "kind": "native",
+      "template": "layout-scroll-up",
+      "usage": "layout-scroll-up"
+    },
+    {
+      "id": "umbriel/layout-toggle-split",
+      "source": "umbriel",
+      "category": "layout",
+      "kind": "native",
+      "template": "layout-toggle-split",
+      "usage": "layout-toggle-split"
+    },
+    {
+      "id": "umbriel/overview-close",
+      "source": "umbriel",
+      "category": "layout",
+      "kind": "native",
+      "template": "overview-close",
+      "usage": "overview-close"
+    },
+    {
+      "id": "umbriel/overview-open",
+      "source": "umbriel",
+      "category": "layout",
+      "kind": "native",
+      "template": "overview-open",
+      "usage": "overview-open"
+    },
+    {
+      "id": "umbriel/overview-toggle",
+      "source": "umbriel",
+      "category": "layout",
+      "kind": "native",
+      "template": "overview-toggle",
+      "usage": "overview-toggle"
+    },
+    {
+      "id": "umbriel/overview-toggle-spread",
+      "source": "umbriel",
+      "category": "layout",
+      "kind": "native",
+      "template": "overview-toggle spread",
+      "usage": "overview-toggle spread"
+    },
+    {
+      "id": "umbriel/dpms-off",
+      "source": "umbriel",
+      "category": "monitors",
+      "kind": "native",
+      "template": "dpms-off",
+      "usage": "dpms-off"
+    },
+    {
+      "id": "umbriel/dpms-on",
+      "source": "umbriel",
+      "category": "monitors",
+      "kind": "native",
+      "template": "dpms-on",
+      "usage": "dpms-on"
+    },
+    {
+      "id": "umbriel/output-disable",
+      "source": "umbriel",
+      "category": "monitors",
+      "kind": "native",
+      "template": "output-disable {{output}}",
+      "usage": "output-disable <output>"
+    },
+    {
+      "id": "umbriel/output-enable",
+      "source": "umbriel",
+      "category": "monitors",
+      "kind": "native",
+      "template": "output-enable {{output}}",
+      "usage": "output-enable <output>"
+    },
+    {
+      "id": "umbriel/output-toggle",
+      "source": "umbriel",
+      "category": "monitors",
+      "kind": "native",
+      "template": "output-toggle {{output}}",
+      "usage": "output-toggle <output>"
+    },
+    {
+      "id": "umbriel/session-quit",
+      "source": "umbriel",
+      "category": "power",
+      "kind": "native",
+      "template": "session-quit",
+      "usage": "session-quit"
+    },
+    {
+      "id": "umbriel/session-quit-skip",
+      "source": "umbriel",
+      "category": "power",
+      "kind": "native",
+      "template": "session-quit skip-confirmation",
+      "usage": "session-quit skip-confirmation"
+    },
+    {
+      "id": "umbriel/screenshot-all",
+      "source": "umbriel",
+      "category": "screenshots",
+      "kind": "native",
+      "template": "screenshot-all",
+      "usage": "screenshot-all"
+    },
+    {
+      "id": "umbriel/screenshot-output",
+      "source": "umbriel",
+      "category": "screenshots",
+      "kind": "native",
+      "template": "screenshot-output",
+      "usage": "screenshot-output"
+    },
+    {
+      "id": "umbriel/screenshot-region",
+      "source": "umbriel",
+      "category": "screenshots",
+      "kind": "native",
+      "template": "screenshot-region",
+      "usage": "screenshot-region"
+    },
+    {
+      "id": "umbriel/screenshot-window",
+      "source": "umbriel",
+      "category": "screenshots",
+      "kind": "native",
+      "template": "screenshot-window",
+      "usage": "screenshot-window"
+    },
+    {
+      "id": "umbriel/cheatsheet-close",
+      "source": "umbriel",
+      "category": "system",
+      "kind": "native",
+      "template": "cheatsheet-close",
+      "usage": "cheatsheet-close"
+    },
+    {
+      "id": "umbriel/cheatsheet-open",
+      "source": "umbriel",
+      "category": "system",
+      "kind": "native",
+      "template": "cheatsheet-open",
+      "usage": "cheatsheet-open"
+    },
+    {
+      "id": "umbriel/cheatsheet-toggle",
+      "source": "umbriel",
+      "category": "system",
+      "kind": "native",
+      "template": "cheatsheet-toggle",
+      "usage": "cheatsheet-toggle"
+    },
+    {
+      "id": "umbriel/config-reload",
+      "source": "umbriel",
+      "category": "system",
+      "kind": "native",
+      "template": "config-reload",
+      "usage": "config-reload"
+    },
+    {
+      "id": "umbriel/keyboard-layout-next",
+      "source": "umbriel",
+      "category": "system",
+      "kind": "native",
+      "template": "keyboard-layout-next",
+      "usage": "keyboard-layout-next"
+    },
+    {
+      "id": "umbriel/keyboard-layout-set",
+      "source": "umbriel",
+      "category": "system",
+      "kind": "native",
+      "template": "keyboard-layout-set {{index}}",
+      "usage": "keyboard-layout-set <index>"
+    },
+    {
+      "id": "umbriel/shortcuts-inhibit-toggle",
+      "source": "umbriel",
+      "category": "system",
+      "kind": "native",
+      "template": "shortcuts-inhibit-toggle",
+      "usage": "shortcuts-inhibit-toggle"
+    },
+    {
+      "id": "umbriel/submap",
+      "source": "umbriel",
+      "category": "system",
+      "kind": "native",
+      "template": "submap {{name}}",
+      "usage": "submap <name>"
+    },
+    {
+      "id": "umbriel/column-center",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "column-center",
+      "usage": "column-center"
+    },
+    {
+      "id": "umbriel/column-hide-tab-bar",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "column-hide-tab-bar",
+      "usage": "column-hide-tab-bar"
+    },
+    {
+      "id": "umbriel/column-move-left",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "column-move-left",
+      "usage": "column-move-left"
+    },
+    {
+      "id": "umbriel/column-move-right",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "column-move-right",
+      "usage": "column-move-right"
+    },
+    {
+      "id": "umbriel/column-move-tab-next",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "column-move-tab-next",
+      "usage": "column-move-tab-next"
+    },
+    {
+      "id": "umbriel/column-move-tab-previous",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "column-move-tab-previous",
+      "usage": "column-move-tab-previous"
+    },
+    {
+      "id": "umbriel/column-move-to-first",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "column-move-to-first",
+      "usage": "column-move-to-first"
+    },
+    {
+      "id": "umbriel/column-move-to-last",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "column-move-to-last",
+      "usage": "column-move-to-last"
+    },
+    {
+      "id": "umbriel/column-move-to-output-down",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "column-move-to-output-down",
+      "usage": "column-move-to-output-down"
+    },
+    {
+      "id": "umbriel/column-move-to-output-left",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "column-move-to-output-left",
+      "usage": "column-move-to-output-left"
+    },
+    {
+      "id": "umbriel/column-move-to-output-right",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "column-move-to-output-right",
+      "usage": "column-move-to-output-right"
+    },
+    {
+      "id": "umbriel/column-move-to-output-up",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "column-move-to-output-up",
+      "usage": "column-move-to-output-up"
+    },
+    {
+      "id": "umbriel/column-set-display",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "column-set-display {{display}}",
+      "usage": "column-set-display <normal|tabbed>"
+    },
+    {
+      "id": "umbriel/column-show-tab-bar",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "column-show-tab-bar",
+      "usage": "column-show-tab-bar"
+    },
+    {
+      "id": "umbriel/column-toggle-tab-bar",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "column-toggle-tab-bar",
+      "usage": "column-toggle-tab-bar"
+    },
+    {
+      "id": "umbriel/column-toggle-tabbed",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "column-toggle-tabbed",
+      "usage": "column-toggle-tabbed"
+    },
+    {
+      "id": "umbriel/scratchpad-focus-next",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "scratchpad-focus-next",
+      "usage": "scratchpad-focus-next"
+    },
+    {
+      "id": "umbriel/scratchpad-toggle",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "scratchpad-toggle",
+      "usage": "scratchpad-toggle"
+    },
+    {
+      "id": "umbriel/scratchpad-window-cycle",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "scratchpad-window-cycle",
+      "usage": "scratchpad-window-cycle"
+    },
+    {
+      "id": "umbriel/scratchpad-window-cycle-previous",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "scratchpad-window-cycle-previous",
+      "usage": "scratchpad-window-cycle-previous"
+    },
+    {
+      "id": "umbriel/scratchpad-window-show-next",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "scratchpad-window-show-next",
+      "usage": "scratchpad-window-show-next"
+    },
+    {
+      "id": "umbriel/scratchpad-window-show-previous",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "scratchpad-window-show-previous",
+      "usage": "scratchpad-window-show-previous"
+    },
+    {
+      "id": "umbriel/window-center",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-center",
+      "usage": "window-center"
+    },
+    {
+      "id": "umbriel/window-clear-region",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-clear-region",
+      "usage": "window-clear-region"
+    },
+    {
+      "id": "umbriel/window-close",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-close",
+      "usage": "window-close"
+    },
+    {
+      "id": "umbriel/window-consume-from-left",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-consume-from-left",
+      "usage": "window-consume-from-left"
+    },
+    {
+      "id": "umbriel/window-consume-from-right",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-consume-from-right",
+      "usage": "window-consume-from-right"
+    },
+    {
+      "id": "umbriel/window-consume-left",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-consume-left",
+      "usage": "window-consume-left"
+    },
+    {
+      "id": "umbriel/window-consume-or-expel-left",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-consume-or-expel-left",
+      "usage": "window-consume-or-expel-left"
+    },
+    {
+      "id": "umbriel/window-consume-or-expel-right",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-consume-or-expel-right",
+      "usage": "window-consume-or-expel-right"
+    },
+    {
+      "id": "umbriel/window-consume-right",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-consume-right",
+      "usage": "window-consume-right"
+    },
+    {
+      "id": "umbriel/window-cycle-primary-extent",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-cycle-primary-extent",
+      "usage": "window-cycle-primary-extent"
+    },
+    {
+      "id": "umbriel/window-cycle-primary-extent-back",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-cycle-primary-extent-back",
+      "usage": "window-cycle-primary-extent-back"
+    },
+    {
+      "id": "umbriel/window-cycle-secondary-extent",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-cycle-secondary-extent",
+      "usage": "window-cycle-secondary-extent"
+    },
+    {
+      "id": "umbriel/window-cycle-secondary-extent-back",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-cycle-secondary-extent-back",
+      "usage": "window-cycle-secondary-extent-back"
+    },
+    {
+      "id": "umbriel/window-kill",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-kill",
+      "usage": "window-kill"
+    },
+    {
+      "id": "umbriel/window-minimize",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-minimize",
+      "usage": "window-minimize"
+    },
+    {
+      "id": "umbriel/window-modify-height-down",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-modify-height-down {{delta}}",
+      "usage": "window-modify-height-down <delta>"
+    },
+    {
+      "id": "umbriel/window-modify-height-up",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-modify-height-up {{delta}}",
+      "usage": "window-modify-height-up <delta>"
+    },
+    {
+      "id": "umbriel/window-modify-primary-extent",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-modify-primary-extent {{delta}}",
+      "usage": "window-modify-primary-extent <delta>"
+    },
+    {
+      "id": "umbriel/window-modify-secondary-extent",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-modify-secondary-extent {{delta}}",
+      "usage": "window-modify-secondary-extent <delta>"
+    },
+    {
+      "id": "umbriel/window-modify-width-left",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-modify-width-left {{delta}}",
+      "usage": "window-modify-width-left <delta>"
+    },
+    {
+      "id": "umbriel/window-modify-width-right",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-modify-width-right {{delta}}",
+      "usage": "window-modify-width-right <delta>"
+    },
+    {
+      "id": "umbriel/window-move-by",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-move-by {{delta_x}} {{delta_y}}",
+      "usage": "window-move-by <delta-x> <delta-y>"
+    },
+    {
+      "id": "umbriel/window-move-down",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-move-down",
+      "usage": "window-move-down"
+    },
+    {
+      "id": "umbriel/window-move-left",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-move-left",
+      "usage": "window-move-left"
+    },
+    {
+      "id": "umbriel/window-move-or-output-down",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-move-or-output-down",
+      "usage": "window-move-or-output-down"
+    },
+    {
+      "id": "umbriel/window-move-or-output-left",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-move-or-output-left",
+      "usage": "window-move-or-output-left"
+    },
+    {
+      "id": "umbriel/window-move-or-output-right",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-move-or-output-right",
+      "usage": "window-move-or-output-right"
+    },
+    {
+      "id": "umbriel/window-move-or-output-up",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-move-or-output-up",
+      "usage": "window-move-or-output-up"
+    },
+    {
+      "id": "umbriel/window-move-or-workspace-down",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-move-or-workspace-down",
+      "usage": "window-move-or-workspace-down"
+    },
+    {
+      "id": "umbriel/window-move-or-workspace-up",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-move-or-workspace-up",
+      "usage": "window-move-or-workspace-up"
+    },
+    {
+      "id": "umbriel/window-move-right",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-move-right",
+      "usage": "window-move-right"
+    },
+    {
+      "id": "umbriel/window-move-to",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-move-to {{anchor}} {{x}} {{y}}",
+      "usage": "window-move-to <anchor> <x> <y>"
+    },
+    {
+      "id": "umbriel/window-move-to-output-down",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-move-to-output-down",
+      "usage": "window-move-to-output-down"
+    },
+    {
+      "id": "umbriel/window-move-to-output-left",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-move-to-output-left",
+      "usage": "window-move-to-output-left"
+    },
+    {
+      "id": "umbriel/window-move-to-output-next",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-move-to-output-next",
+      "usage": "window-move-to-output-next"
+    },
+    {
+      "id": "umbriel/window-move-to-output-previous",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-move-to-output-previous",
+      "usage": "window-move-to-output-previous"
+    },
+    {
+      "id": "umbriel/window-move-to-output-right",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-move-to-output-right",
+      "usage": "window-move-to-output-right"
+    },
+    {
+      "id": "umbriel/window-move-to-output-up",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-move-to-output-up",
+      "usage": "window-move-to-output-up"
+    },
+    {
+      "id": "umbriel/window-move-to-scratchpad",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-move-to-scratchpad",
+      "usage": "window-move-to-scratchpad"
+    },
+    {
+      "id": "umbriel/window-move-up",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-move-up",
+      "usage": "window-move-up"
+    },
+    {
+      "id": "umbriel/window-restore-from-scratchpad",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-restore-from-scratchpad",
+      "usage": "window-restore-from-scratchpad"
+    },
+    {
+      "id": "umbriel/window-restore-minimized",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-restore-minimized",
+      "usage": "window-restore-minimized"
+    },
+    {
+      "id": "umbriel/window-set-primary-extent",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-set-primary-extent {{fraction}}",
+      "usage": "window-set-primary-extent <fraction>"
+    },
+    {
+      "id": "umbriel/window-set-region",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-set-region {{region}}",
+      "usage": "window-set-region <left|right|top|bottom|...>"
+    },
+    {
+      "id": "umbriel/window-set-secondary-extent",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-set-secondary-extent {{fraction}}",
+      "usage": "window-set-secondary-extent <fraction>"
+    },
+    {
+      "id": "umbriel/window-swap-down",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-swap-down",
+      "usage": "window-swap-down"
+    },
+    {
+      "id": "umbriel/window-swap-left",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-swap-left",
+      "usage": "window-swap-left"
+    },
+    {
+      "id": "umbriel/window-swap-next",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-swap-next",
+      "usage": "window-swap-next"
+    },
+    {
+      "id": "umbriel/window-swap-previous",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-swap-previous",
+      "usage": "window-swap-previous"
+    },
+    {
+      "id": "umbriel/window-swap-right",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-swap-right",
+      "usage": "window-swap-right"
+    },
+    {
+      "id": "umbriel/window-swap-up",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-swap-up",
+      "usage": "window-swap-up"
+    },
+    {
+      "id": "umbriel/window-switcher-close",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-switcher-close",
+      "usage": "window-switcher-close"
+    },
+    {
+      "id": "umbriel/window-switcher-cycle",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-switcher-cycle",
+      "usage": "window-switcher-cycle"
+    },
+    {
+      "id": "umbriel/window-switcher-hold",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-switcher-hold",
+      "usage": "window-switcher-hold"
+    },
+    {
+      "id": "umbriel/window-switcher-open",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-switcher-open",
+      "usage": "window-switcher-open"
+    },
+    {
+      "id": "umbriel/window-toggle-floating",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-toggle-floating",
+      "usage": "window-toggle-floating"
+    },
+    {
+      "id": "umbriel/window-toggle-fullscreen",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-toggle-fullscreen",
+      "usage": "window-toggle-fullscreen"
+    },
+    {
+      "id": "umbriel/window-toggle-maximize",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-toggle-maximize",
+      "usage": "window-toggle-maximize"
+    },
+    {
+      "id": "umbriel/window-toggle-maximize-to-edges",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-toggle-maximize-to-edges",
+      "usage": "window-toggle-maximize-to-edges"
+    },
+    {
+      "id": "umbriel/window-toggle-pinned",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-toggle-pinned",
+      "usage": "window-toggle-pinned"
+    },
+    {
+      "id": "umbriel/window-toggle-scratchpad",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-toggle-scratchpad",
+      "usage": "window-toggle-scratchpad"
+    },
+    {
+      "id": "umbriel/window-toggle-windowed-fullscreen",
+      "source": "umbriel",
+      "category": "windows",
+      "kind": "native",
+      "template": "window-toggle-windowed-fullscreen",
+      "usage": "window-toggle-windowed-fullscreen"
+    },
+    {
+      "id": "umbriel/column-move-to-workspace",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "column-move-to-workspace {{workspace}}",
+      "usage": "column-move-to-workspace <name|--index N>"
+    },
+    {
+      "id": "umbriel/column-move-to-workspace-next",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "column-move-to-workspace-next",
+      "usage": "column-move-to-workspace-next"
+    },
+    {
+      "id": "umbriel/column-move-to-workspace-previous",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "column-move-to-workspace-previous",
+      "usage": "column-move-to-workspace-previous"
+    },
+    {
+      "id": "umbriel/window-move-to-workspace",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "window-move-to-workspace {{workspace}}",
+      "usage": "window-move-to-workspace <name|--index N>"
+    },
+    {
+      "id": "umbriel/window-move-to-workspace-next",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "window-move-to-workspace-next",
+      "usage": "window-move-to-workspace-next"
+    },
+    {
+      "id": "umbriel/window-move-to-workspace-previous",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "window-move-to-workspace-previous",
+      "usage": "window-move-to-workspace-previous"
+    },
+    {
+      "id": "umbriel/window-move-to-workspace-silent",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "window-move-to-workspace-silent {{workspace}}",
+      "usage": "window-move-to-workspace-silent <name|--index N>"
+    },
+    {
+      "id": "umbriel/window-move-to-workspace-silent-next",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "window-move-to-workspace-silent-next",
+      "usage": "window-move-to-workspace-silent-next"
+    },
+    {
+      "id": "umbriel/window-move-to-workspace-silent-previous",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "window-move-to-workspace-silent-previous",
+      "usage": "window-move-to-workspace-silent-previous"
+    },
+    {
+      "id": "umbriel/workspace-arrange",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "workspace-arrange {{layout}}",
+      "usage": "workspace-arrange <scrolling|dwindle|master>"
+    },
+    {
+      "id": "umbriel/workspace-move-down",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "workspace-move-down",
+      "usage": "workspace-move-down"
+    },
+    {
+      "id": "umbriel/workspace-move-to-output",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "workspace-move-to-output {{destination}}",
+      "usage": "workspace-move-to-output <output>"
+    },
+    {
+      "id": "umbriel/workspace-move-to-output-down",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "workspace-move-to-output-down",
+      "usage": "workspace-move-to-output-down"
+    },
+    {
+      "id": "umbriel/workspace-move-to-output-left",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "workspace-move-to-output-left",
+      "usage": "workspace-move-to-output-left"
+    },
+    {
+      "id": "umbriel/workspace-move-to-output-next",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "workspace-move-to-output-next",
+      "usage": "workspace-move-to-output-next"
+    },
+    {
+      "id": "umbriel/workspace-move-to-output-previous",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "workspace-move-to-output-previous",
+      "usage": "workspace-move-to-output-previous"
+    },
+    {
+      "id": "umbriel/workspace-move-to-output-right",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "workspace-move-to-output-right",
+      "usage": "workspace-move-to-output-right"
+    },
+    {
+      "id": "umbriel/workspace-move-to-output-up",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "workspace-move-to-output-up",
+      "usage": "workspace-move-to-output-up"
+    },
+    {
+      "id": "umbriel/workspace-move-up",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "workspace-move-up",
+      "usage": "workspace-move-up"
+    },
+    {
+      "id": "umbriel/workspace-next",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "workspace-next",
+      "usage": "workspace-next"
+    },
+    {
+      "id": "umbriel/workspace-previous",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "workspace-previous",
+      "usage": "workspace-previous"
+    },
+    {
+      "id": "umbriel/workspace-return-home",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "workspace-return-home",
+      "usage": "workspace-return-home"
+    },
+    {
+      "id": "umbriel/workspace-set-layout",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "workspace-set-layout {{layout_mode}}",
+      "usage": "workspace-set-layout <scrolling|dwindle|master|stacking>"
+    },
+    {
+      "id": "umbriel/workspace-swap",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "workspace-swap {{workspace}}",
+      "usage": "workspace-swap <name|--index N>"
+    },
+    {
+      "id": "umbriel/workspace-swap-active-output-down",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "workspace-swap-active-output-down",
+      "usage": "workspace-swap-active-output-down"
+    },
+    {
+      "id": "umbriel/workspace-swap-active-output-left",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "workspace-swap-active-output-left",
+      "usage": "workspace-swap-active-output-left"
+    },
+    {
+      "id": "umbriel/workspace-swap-active-output-next",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "workspace-swap-active-output-next",
+      "usage": "workspace-swap-active-output-next"
+    },
+    {
+      "id": "umbriel/workspace-swap-active-output-previous",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "workspace-swap-active-output-previous",
+      "usage": "workspace-swap-active-output-previous"
+    },
+    {
+      "id": "umbriel/workspace-swap-active-output-right",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "workspace-swap-active-output-right",
+      "usage": "workspace-swap-active-output-right"
+    },
+    {
+      "id": "umbriel/workspace-swap-active-output-up",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "workspace-swap-active-output-up",
+      "usage": "workspace-swap-active-output-up"
+    },
+    {
+      "id": "umbriel/workspace-switch",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "workspace-switch {{workspace}}",
+      "usage": "workspace-switch <name|--index N>"
+    },
+    {
+      "id": "umbriel/workspace-toggle-show-desktop",
+      "source": "umbriel",
+      "category": "workspaces",
+      "kind": "native",
+      "template": "workspace-toggle-show-desktop",
+      "usage": "workspace-toggle-show-desktop"
     }
   ]
 }

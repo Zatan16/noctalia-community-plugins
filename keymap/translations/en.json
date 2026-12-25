@@ -125,7 +125,8 @@
         "hyprland": "Hyprland",
         "mangowc": "MangoWC",
         "niri": "Niri",
-        "noctalia": "Noctalia"
+        "noctalia": "Noctalia",
+        "umbriel": "Umbriel"
       },
       "title": "Known commands",
       "use": "Use"
@@ -232,7 +233,8 @@
       "saved": "Saved {chord}",
       "saving": "Saving…",
       "title": "Create keybinding",
-      "trigger": "Run on"
+      "trigger": "Run on",
+      "umbriel_hint": "Umbriel supports one ordinary key and can trigger on press or release."
     },
     "detecting": "Detecting compositor",
     "editor": {
@@ -292,7 +294,11 @@
       "niri_no_binds": "No active keybindings were found in the Niri configuration.",
       "niri_parse_failed": "The Niri parser hit an internal error. The warning banner text contains details.",
       "niri_required_include_missing": "A required Niri include could not be read. Fix the configuration path and try again.",
-      "unknown": "The service returned an unknown error."
+      "unknown": "The service returned an unknown error.",
+      "umbriel_config_unreadable": "The configured Umbriel config file could not be read.",
+      "umbriel_no_binds": "No active keybindings were found in the Umbriel configuration.",
+      "umbriel_parse_failed": "The Umbriel parser hit an internal error. The warning banner text contains details.",
+      "umbriel_required_include_missing": "A required Umbriel include could not be read. Fix the configuration path and try again."
     },
     "keyboard": {
       "available_layers": "Used with",
@@ -378,7 +384,8 @@
         "auto": "Automatic",
         "hyprland": "Hyprland (Lua)",
         "mangowc": "MangoWC",
-        "niri": "Niri"
+        "niri": "Niri",
+        "umbriel": "Umbriel"
       }
     },
     "ctrl_color": {
@@ -462,6 +469,10 @@
         "description": "Show the plugin name next to the bar glyph.",
         "label": "Show label"
       }
+    },
+    "umbriel_config": {
+      "label": "Umbriel config file",
+      "description": "The TOML file Keymap reads and edits for Umbriel keybindings."
     }
   },
   "title": "Keymap",

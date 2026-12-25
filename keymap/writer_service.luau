@@ -49,6 +49,13 @@ local FORMATS = {
 		validator = "mango -c ",
 		validatorSuffix = " -p",
 	},
+	Umbriel = {
+		managedName = "keymap.toml",
+		comment = "#",
+		reloadCommand = "umbriel msg config-reload",
+		validator = "umbriel config validate -c ",
+		noManaged = true,
+	},
 }
 
 local VALID_MODIFIERS = { SUPER = true, CTRL = true, SHIFT = true, ALT = true }
@@ -165,6 +172,14 @@ local function validateCommandLibrary(raw, compositor, command, allowExistingNat
 	end
 	local libraryEntryId = type(raw.library_entry_id) == "string" and raw.library_entry_id or ""
 	if commandKind == "shell" then return commandKind, libraryEntryId, nil end
+	-- Umbriel native actions are plain action strings (e.g. "workspace-switch
+	-- 1"). Accept free-form native actions; library entries are optional.
+	if compositor == "Umbriel" and libraryEntryId == "" then
+		if command:find("{{", 1, true) ~= nil then
+			return nil, nil, "library_arguments_required"
+		end
+		return commandKind, "", nil
+	end
 	if allowExistingNative == true then
 		if compositor ~= "Niri" or not validNiriSpawnAction(command) then
 			return nil, nil, "niri_spawn_invalid"
@@ -173,7 +188,7 @@ local function validateCommandLibrary(raw, compositor, command, allowExistingNat
 	end
 	if libraryEntryId == "" then return nil, nil, "library_entry_invalid" end
 	local entry = COMMAND_LIBRARY_ENTRIES[libraryEntryId]
-	local expectedSource = ({ Hyprland = "hyprland", Niri = "niri", MangoWC = "mangowc" })[compositor]
+	local expectedSource = ({ Hyprland = "hyprland", Niri = "niri", MangoWC = "mangowc", Umbriel = "umbriel" })[compositor]
 	if type(entry) ~= "table" or entry.kind ~= "native" or entry.source ~= expectedSource
 		or command:find("{{", 1, true) ~= nil
 		or not matchesLibraryTemplate(entry.template, command) then
@@ -393,6 +408,23 @@ local function mangoCombo(request)
 	return #request.modifiers > 0 and table.concat(request.modifiers, "+") or "NONE"
 end
 
+local function umbrielCombo(request)
+	local aliases = { SUPER = "Mod", CTRL = "Ctrl", SHIFT = "Shift", ALT = "Alt" }
+	local parts = {}
+	for _, modifier in ipairs(request.modifiers) do
+		parts[#parts + 1] = aliases[modifier] or modifier
+	end
+	parts[#parts + 1] = request.keys[1]
+	return table.concat(parts, "+")
+end
+
+local function umbrielAction(request, target)
+	if request.command_kind == "native" then return request.command end
+	local verb = target ~= nil and tostring(target.dispatcher or "") == "spawn-floating"
+		and "spawn-floating" or "spawn"
+	return verb .. " " .. request.command
+end
+
 local function managedHeader(compositor)
 	local prefix = FORMATS[compositor].comment
 	return prefix .. " Managed by Noctalia Keymap.\n"
@@ -420,6 +452,15 @@ local function generatedEntry(request)
 		return "    //\"" .. request.category .. "\"\n"
 			.. "    " .. niriCombo(request) .. " repeat=false hotkey-overlay-title=" .. quoted(request.description)
 			.. " { " .. action .. "; }\n"
+	end
+	if request.compositor == "Umbriel" then
+		local action = umbrielAction(request, nil)
+		local value = request.activation == "release"
+			and ("{ release = " .. quoted(action) .. " }")
+			or quoted(action)
+		return "# Keymap bind-category: " .. request.category .. "\n"
+			.. "# Keymap bind-description: " .. request.description .. "\n"
+			.. quoted(umbrielCombo(request)) .. " = " .. value .. "\n"
 	end
 	local directive = request.activation == "release" and "bindr" or "bind"
 	local description = request.description:gsub("\\", "\\\\"):gsub('"', '\\"')
@@ -560,6 +601,52 @@ local function appendEntryToRoot(compositor, root, entry)
 			if mode ~= nil then activeKeymode = mode end
 		end
 		if activeKeymode ~= "default" then entry = "keymode=default\n\n" .. entry end
+		local separator = root == "" and "" or (root:sub(-1) == "\n" and "\n" or "\n\n")
+		return root .. separator .. entry, nil
+	end
+	if compositor == "Umbriel" then
+		local lines, trailing = {}, root:sub(-1) == "\n"
+		if root ~= "" then
+			local cursor = 1
+			while cursor <= #root do
+				local newline = root:find("\n", cursor, true)
+				if newline == nil then
+					lines[#lines + 1] = root:sub(cursor)
+					break
+				end
+				lines[#lines + 1] = root:sub(cursor, newline - 1)
+				cursor = newline + 1
+			end
+		end
+		local startHeader = nil
+		for index, line in ipairs(lines) do
+			local header = trim(line):match("^%[(.*)%]$")
+			if header ~= nil and trim(header) == "keybinds" then
+				startHeader = index
+				break
+			end
+		end
+		if startHeader == nil then
+			local separator = root == "" and "" or (trailing and "\n" or "\n\n")
+			return root .. separator .. "[keybinds]\n" .. entry, nil
+		end
+		local insertAt = #lines + 1
+		for index = startHeader + 1, #lines do
+			local trimmed = trim(lines[index])
+			if trimmed:match("^%[.*%]$") ~= nil then
+				insertAt = index
+				break
+			end
+		end
+		local entryLines = {}
+		for line in (entry .. "\n"):gmatch("([^\n]*)\n") do entryLines[#entryLines + 1] = line end
+		while #entryLines > 0 and entryLines[#entryLines] == "" do table.remove(entryLines) end
+		local output = {}
+		for index = 1, insertAt - 1 do output[#output + 1] = lines[index] end
+		for _, line in ipairs(entryLines) do output[#output + 1] = line end
+		for index = insertAt, #lines do output[#output + 1] = lines[index] end
+		local needsNewline = trailing or insertAt == #lines + 1
+		return table.concat(output, "\n") .. (needsNewline and "\n" or ""), nil
 	end
 	local separator = root == "" and "" or (root:sub(-1) == "\n" and "\n" or "\n\n")
 	return root .. separator .. entry, nil
@@ -783,8 +870,10 @@ local function processRequest(raw)
 	end
 	busy = true
 	local managedPath = dirname(request.source) .. "/" .. request.format.managedName
-	local preflight = "[ ! -L " .. shellQuote(request.source) .. " ] && [ ! -L "
-		.. shellQuote(managedPath) .. " ]"
+	local preflight = "[ ! -L " .. shellQuote(request.source) .. " ]"
+	if request.format.noManaged ~= true then
+		preflight = preflight .. " && [ ! -L " .. shellQuote(managedPath) .. " ]"
+	end
 	local started = noctalia.runAsync(preflight, function(result)
 		if result.timedOut == true or result.exitCode ~= 0 then
 			publishResult(request.request_id, false, "symlink_unsupported", managedPath)
@@ -813,8 +902,9 @@ processValidatedRequest = function(request)
 	end
 
 	local managedPath = dirname(request.source) .. "/" .. request.format.managedName
+	local noManaged = request.format.noManaged == true
 	local existing = nil
-	if noctalia.fileExists(managedPath) then
+	if not noManaged and noctalia.fileExists(managedPath) then
 		existing = noctalia.readFile(managedPath)
 		if type(existing) ~= "string" then
 			publishResult(request.request_id, false, "managed_file_unreadable", managedPath)
@@ -872,7 +962,7 @@ processValidatedRequest = function(request)
 			busy = false
 			return
 		end
-	elseif noctalia.fileExists(managedPath) then
+	elseif not noManaged and noctalia.fileExists(managedPath) then
 		publishResult(request.request_id, false, "managed_file_changed", managedPath)
 		busy = false
 		return
@@ -926,7 +1016,7 @@ local function processAutomaticMigration(snapshotValue)
 	local compositor = snapshotValue.compositor
 	local format = FORMATS[compositor]
 	local source = snapshotValue.source
-	if format == nil or type(source) ~= "string" or source:sub(1, 1) ~= "/"
+	if format == nil or format.noManaged == true or type(source) ~= "string" or source:sub(1, 1) ~= "/"
 		or source:match("([^/]+)$") == format.managedName then return end
 	local managedPath = dirname(source) .. "/" .. format.managedName
 	if not noctalia.fileExists(managedPath) then return end
@@ -1201,22 +1291,57 @@ local function replaceLiteralAfter(text, prefixPattern, value, useLongString)
 	return text:sub(1, startIndex - 1) .. replacement .. text:sub(endIndex + 1)
 end
 
-local function splitBindCategoryMarker(compositor, snippet)
+local function splitBindMarkers(compositor, snippet)
 	local prefix = FORMATS[compositor].comment
-	local first, rest = snippet:match("^([^\n]*)\n(.*)$")
-	if first == nil then return snippet, false end
 	local escapedPrefix = prefix:gsub("(%W)", "%%%1")
-	if first:match("^%s*" .. escapedPrefix .. "%s*Keymap bind%-category:%s*.+$") then
-		return rest, true
+	local lines = splitLines(snippet)
+	local meta = { hadCategory = false, hadDescription = false, category = nil, description = nil }
+	local index = 1
+	while index <= #lines do
+		local line = lines[index]
+		local category = line:match("^%s*" .. escapedPrefix .. "%s*Keymap bind%-category:%s*(.-)%s*$")
+		local description = nil
+		if compositor == "Umbriel" then
+			description = line:match("^%s*" .. escapedPrefix .. "%s*Keymap bind%-description:%s*(.-)%s*$")
+		end
+		if category ~= nil and category ~= "" then
+			meta.hadCategory = true
+			meta.category = category
+			index = index + 1
+		elseif description ~= nil and description ~= "" then
+			meta.hadDescription = true
+			meta.description = description
+			index = index + 1
+		else
+			break
+		end
 	end
-	return snippet, false
+	if index == 1 then return snippet, meta end
+	return table.concat(lines, "\n", index), meta
+end
+
+local function splitBindCategoryMarker(compositor, snippet)
+	local rest, meta = splitBindMarkers(compositor, snippet)
+	return rest, meta.hadCategory
+end
+
+local function withBindMarkers(compositor, snippet, meta)
+	local prefix = FORMATS[compositor].comment
+	local indent = snippet:match("^(%s*)") or ""
+	local markerLines = {}
+	if meta.hadCategory and meta.category ~= nil and meta.category ~= "" then
+		markerLines[#markerLines + 1] = indent .. prefix .. " Keymap bind-category: " .. meta.category
+	end
+	if compositor == "Umbriel" and meta.description ~= nil and meta.description ~= "" then
+		markerLines[#markerLines + 1] = indent .. prefix .. " Keymap bind-description: " .. meta.description
+	end
+	if #markerLines == 0 then return snippet end
+	return table.concat(markerLines, "\n") .. "\n" .. snippet
 end
 
 local function withBindCategoryMarker(compositor, snippet, category, forceMarker)
 	if not forceMarker then return snippet end
-	local prefix = FORMATS[compositor].comment
-	local indent = snippet:match("^(%s*)") or ""
-	return indent .. prefix .. " Keymap bind-category: " .. category .. "\n" .. snippet
+	return withBindMarkers(compositor, snippet, { hadCategory = true, category = category })
 end
 
 local function renderHyprUpdate(target, request)
@@ -1341,6 +1466,103 @@ local function renderMangoUpdate(target, request)
 		.. "," .. action .. ' #"' .. description .. '"', nil
 end
 
+local function findTopLevelEquals(text)
+	local quote = nil
+	local escaped = false
+	local depth = 0
+	local index = 1
+	while index <= #text do
+		local char = text:sub(index, index)
+		if quote ~= nil then
+			if quote == '"' and escaped then escaped = false
+			elseif quote == '"' and char == "\\" then escaped = true
+			elseif char == quote then quote = nil end
+		elseif char == '"' or char == "'" then quote = char
+		elseif char == "{" or char == "[" then depth = depth + 1
+		elseif char == "}" or char == "]" then depth = math.max(0, depth - 1)
+		elseif char == "=" and depth == 0 then return index
+		end
+		index = index + 1
+	end
+	return nil
+end
+
+local function splitInlineFields(text)
+	local parts = {}
+	local quote = nil
+	local escaped = false
+	local depth = 0
+	local start = 1
+	local index = 1
+	while index <= #text do
+		local char = text:sub(index, index)
+		if quote ~= nil then
+			if quote == '"' and escaped then escaped = false
+			elseif quote == '"' and char == "\\" then escaped = true
+			elseif char == quote then quote = nil end
+		elseif char == '"' or char == "'" then quote = char
+		elseif char == "{" or char == "[" then depth = depth + 1
+		elseif char == "}" or char == "]" then depth = depth - 1
+		elseif char == "," and depth == 0 then
+			parts[#parts + 1] = text:sub(start, index - 1)
+			start = index + 1
+		end
+		index = index + 1
+	end
+	parts[#parts + 1] = text:sub(start)
+	return parts
+end
+
+local function renderUmbrielUpdate(target, request)
+	local snippet = tostring(target.raw_snippet or "")
+	local eq = findTopLevelEquals(snippet)
+	if eq == nil then return nil, "target_not_editable" end
+	local indent = snippet:match("^(%s*)") or ""
+	local value = trim(snippet:sub(eq + 1))
+	local action = umbrielAction(request, target)
+	local chord = quoted(umbrielCombo(request))
+	if value:sub(1, 1) ~= "{" then
+		if request.activation == "press" then
+			return indent .. chord .. " = " .. quoted(action), nil
+		end
+		return indent .. chord .. " = { release = " .. quoted(action) .. " }", nil
+	end
+	if value:sub(-1) ~= "}" then return nil, "target_not_editable" end
+	local fields = splitInlineFields(value:sub(2, -2))
+	local output = {}
+	local replacedAction, replacedRelease = false, false
+	for _, part in ipairs(fields) do
+		local partEq = findTopLevelEquals(part)
+		if partEq == nil then
+			local trimmedPart = trim(part)
+			if trimmedPart ~= "" then output[#output + 1] = trimmedPart end
+		else
+			local key = trim(part:sub(1, partEq - 1))
+			key = key:gsub('^"', ""):gsub('"$', ""):gsub("^'", ""):gsub("'$", "")
+			if key == "action" then
+				if request.activation == "press" then
+					output[#output + 1] = "action = " .. quoted(action)
+					replacedAction = true
+				end
+			elseif key == "release" then
+				if request.activation == "release" then
+					output[#output + 1] = "release = " .. quoted(action)
+					replacedRelease = true
+				end
+			else
+				output[#output + 1] = trim(part)
+			end
+		end
+	end
+	if request.activation == "press" and not replacedAction then
+		table.insert(output, 1, "action = " .. quoted(action))
+	end
+	if request.activation == "release" and not replacedRelease then
+		table.insert(output, 1, "release = " .. quoted(action))
+	end
+	return indent .. chord .. " = { " .. table.concat(output, ", ") .. " }", nil
+end
+
 local function findSnapshotTarget(targetId, hiddenOnly)
 	local snapshot = noctalia.state.get(SNAPSHOT_KEY)
 	if hiddenOnly ~= true then
@@ -1410,7 +1632,7 @@ local function processValidatedUpdate(request, target, currentCategory)
 		busy = false
 		return
 	end
-	local editableSnippet, hadCategoryMarker = splitBindCategoryMarker(
+	local editableSnippet, markers = splitBindMarkers(
 		request.compositor, tostring(target.raw_snippet or "")
 	)
 	local renderTarget = {}
@@ -1419,16 +1641,29 @@ local function processValidatedUpdate(request, target, currentCategory)
 	local replacement, renderError
 	if request.compositor == "Hyprland" then replacement, renderError = renderHyprUpdate(renderTarget, request)
 	elseif request.compositor == "Niri" then replacement, renderError = renderNiriUpdate(renderTarget, request)
-	else replacement, renderError = renderMangoUpdate(renderTarget, request) end
+	elseif request.compositor == "MangoWC" then replacement, renderError = renderMangoUpdate(renderTarget, request)
+	else replacement, renderError = renderUmbrielUpdate(renderTarget, request) end
 	if replacement == nil then
 		publishUpdateResult(request.request_id, false, renderError, target.source)
 		busy = false
 		return
 	end
-	replacement = withBindCategoryMarker(
-		request.compositor, replacement, request.category,
-		hadCategoryMarker or request.category ~= tostring(currentCategory or "")
-	)
+	if request.compositor == "Umbriel" then
+		markers.category = request.category
+		markers.hadCategory = markers.hadCategory or request.category ~= tostring(currentCategory or "")
+		if markers.hadDescription
+			or request.description ~= tostring(target.description or "") then
+			markers.description = request.description
+		else
+			markers.description = nil
+		end
+		replacement = withBindMarkers(request.compositor, replacement, markers)
+	else
+		replacement = withBindCategoryMarker(
+			request.compositor, replacement, request.category,
+			markers.hadCategory or request.category ~= tostring(currentCategory or "")
+		)
+	end
 	local updated, rangeError = replaceLineRange(
 		targetContent, tonumber(target.start_line) or 0, tonumber(target.end_line) or 0,
 		tostring(target.raw_snippet or ""), replacement
@@ -1498,8 +1733,10 @@ local function processValidatedMove(request, target, currentCategory)
 		busy = false
 		return
 	end
-	local bindSnippet = splitBindCategoryMarker(request.compositor, rawSnippet)
-	local replacement = withBindCategoryMarker(request.compositor, bindSnippet, request.category, true)
+	local bindSnippet, markers = splitBindMarkers(request.compositor, rawSnippet)
+	markers.category = request.category
+	markers.hadCategory = true
+	local replacement = withBindMarkers(request.compositor, bindSnippet, markers)
 	local updated, rangeError = replaceLineRange(
 		targetContent, tonumber(target.start_line) or 0, tonumber(target.end_line) or 0,
 		rawSnippet, replacement
@@ -1582,8 +1819,10 @@ local function processValidatedReorder(request, target, anchor)
 	end
 	local replacementRaw = tostring(target.raw_snippet or "")
 	if request.category ~= request.current_category then
-		local bindSnippet = splitBindCategoryMarker(request.compositor, replacementRaw)
-		replacementRaw = withBindCategoryMarker(request.compositor, bindSnippet, request.category, true)
+		local bindSnippet, markers = splitBindMarkers(request.compositor, replacementRaw)
+		markers.category = request.category
+		markers.hadCategory = true
+		replacementRaw = withBindMarkers(request.compositor, bindSnippet, markers)
 	end
 	local updated, reorderError = reorderLineRanges(
 		targetContent, target, anchor, request.placement, replacementRaw
@@ -1693,10 +1932,10 @@ local function processValidatedCategoryRename(request, category)
 		if request.new_category ~= request.old_category then
 			for index = #group.entries, 1, -1 do
 				local bind = group.entries[index]
-				local bindSnippet = splitBindCategoryMarker(request.compositor, bind.raw_snippet)
-				local replacement = withBindCategoryMarker(
-					request.compositor, bindSnippet, request.new_category, true
-				)
+				local bindSnippet, markers = splitBindMarkers(request.compositor, bind.raw_snippet)
+				markers.category = request.new_category
+				markers.hadCategory = true
+				local replacement = withBindMarkers(request.compositor, bindSnippet, markers)
 				local rangeError
 				updated, rangeError = replaceLineRange(
 					updated, bind.start_line, bind.end_line, bind.raw_snippet, replacement
@@ -2191,7 +2430,8 @@ local function processUpdateRequest(raw)
 	local capabilities = type(target.capabilities) == "table" and target.capabilities or {}
 	local nativeSpawnTarget = capabilities.native_spawn == true
 		and tostring(target.command_kind or "") == "native"
-	if raw.command_kind == "native" and not nativeSpawnTarget then
+	local freeNative = raw.compositor == "Umbriel"
+	if raw.command_kind == "native" and not nativeSpawnTarget and not freeNative then
 		publishUpdateResult(rawId, false, "native_update_unsupported", target.source)
 		return
 	end
