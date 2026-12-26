@@ -31,12 +31,15 @@
 -- The panel increments `keymap.refresh_request` to request a new
 -- snapshot. It never mutates the service-owned snapshot.
 
-local SNAPSHOT_KEY = "keymap.snapshot"
-local REFRESH_KEY = "keymap.refresh_request"
-local CREATE_REQUEST_KEY = "keymap.create_request"
-local CREATE_RESULT_KEY = "keymap.create_result"
-local UPDATE_REQUEST_KEY = "keymap.update_request"
-local UPDATE_RESULT_KEY = "keymap.update_result"
+local STATE_KEY = {
+  snapshot = "keymap.snapshot",
+  refresh = "keymap.refresh_request",
+  createRequest = "keymap.create_request",
+  createResult = "keymap.create_result",
+  updateRequest = "keymap.update_request",
+  updateResult = "keymap.update_result",
+}
+local uiStateStore = { key = "keymap.ui_state", version = 1, initialized = false }
 
 local EMPTY_SNAPSHOT = {
   status = "idle",
@@ -878,6 +881,175 @@ local function activeKeyboardLayoutId()
   local layoutId = keyboardLayoutId ~= "" and keyboardLayoutId or asString(cfg("keyboard_layout"), "100")
   if KEYBOARD_LAYOUTS[layoutId] == nil then return "100" end
   return layoutId
+end
+
+function uiStateStore.copyStringArray(values)
+  local result = {}
+  if type(values) == "table" then
+    for _, value in ipairs(values) do
+      if type(value) == "string" then
+        result[#result + 1] = value
+      end
+    end
+  end
+  return result
+end
+
+function uiStateStore.copyFlatTable(values)
+  local result = {}
+  if type(values) == "table" then
+    for key, value in pairs(values) do
+      local valueType = type(value)
+      if type(key) == "string"
+        and (valueType == "boolean" or valueType == "number" or valueType == "string") then
+        result[key] = value
+      end
+    end
+  end
+  return result
+end
+
+function uiStateStore.nonNegativeInteger(value, fallback)
+  local number = tonumber(value)
+  if number == nil or number ~= number
+    or number == math.huge or number == -math.huge then
+    return fallback
+  end
+  return math.max(0, math.floor(number))
+end
+
+function uiStateStore.captureUiState()
+  local modifiers = {}
+  for _, modifier in ipairs(MODIFIER_ORDER) do
+    modifiers[modifier] = activeModifiers[modifier] == true
+  end
+  return {
+    version = uiStateStore.version,
+    searchQuery = searchQuery,
+    viewMode = viewMode,
+    keyboardLayoutId = keyboardLayoutId,
+    selectedKeyboardKey = selectedKeyboardKey or "",
+    activeModifiers = modifiers,
+    creatorOpen = creatorOpen == true,
+    creatorKeys = uiStateStore.copyStringArray(creatorKeys),
+    creatorKeysText = creatorKeysText,
+    creatorActivation = creatorActivation,
+    creatorCommand = creatorCommand,
+    creatorCommandKind = creatorCommandKind,
+    creatorLibraryEntryId = creatorLibraryEntryId,
+    creatorDescription = creatorDescription,
+    creatorCategoryIndex = creatorCategoryIndex,
+    creatorNewCategory = creatorNewCategory,
+    creatorCategoryNamesFrozen = uiStateStore.copyStringArray(creatorCategoryNamesFrozen),
+    creatorContextCompositor = creatorContextCompositor,
+    creatorContextSource = creatorContextSource,
+    creatorRequestId = creatorRequestId,
+    creatorRequestCounter = creatorRequestCounter,
+    creatorBusy = creatorBusy == true,
+    creatorError = creatorError,
+    commandLibraryOpen = commandLibraryOpen == true,
+    commandLibraryQuery = commandLibraryQuery,
+    commandLibrarySourceIndex = commandLibrarySourceIndex,
+    commandLibraryCategoryIndex = commandLibraryCategoryIndex,
+    commandLibraryReadinessIndex = commandLibraryReadinessIndex,
+    formMode = formMode,
+    editorMode = editorMode == true,
+    editingBindId = editingBindId,
+    editingCategory = editingCategory,
+    editingCapabilities = uiStateStore.copyFlatTable(editingCapabilities),
+    editingAction = editingAction,
+    editingRequestId = editingRequestId,
+    editingOperation = editingOperation,
+    deleteConfirmBindId = deleteConfirmBindId,
+    hiddenDeleteConfirmBindId = hiddenDeleteConfirmBindId,
+    renamingCategoryId = renamingCategoryId,
+    renamingCategoryOriginal = renamingCategoryOriginal,
+    renamingCategoryValue = renamingCategoryValue,
+  }
+end
+
+function uiStateStore.save()
+  if not uiStateStore.initialized then return end
+  noctalia.state.set(uiStateStore.key, uiStateStore.captureUiState())
+end
+
+function uiStateStore.restore(saved)
+  searchQuery = asString(saved.searchQuery)
+  if saved.viewMode == "keyboard" or saved.viewMode == "list" then
+    viewMode = saved.viewMode
+  end
+  local savedLayout = asString(saved.keyboardLayoutId)
+  if KEYBOARD_LAYOUTS[savedLayout] ~= nil then
+    keyboardLayoutId = savedLayout
+  end
+  local selectedKey = asString(saved.selectedKeyboardKey)
+  selectedKeyboardKey = selectedKey ~= "" and selectedKey or nil
+  local savedModifiers = type(saved.activeModifiers) == "table" and saved.activeModifiers or {}
+  for _, modifier in ipairs(MODIFIER_ORDER) do
+    activeModifiers[modifier] = savedModifiers[modifier] == true
+  end
+  creatorOpen = saved.creatorOpen == true
+  creatorKeys = uiStateStore.copyStringArray(saved.creatorKeys)
+  creatorKeysText = asString(saved.creatorKeysText)
+  creatorActivation = saved.creatorActivation == "release" and "release" or "press"
+  creatorCommand = asString(saved.creatorCommand)
+  creatorCommandKind = saved.creatorCommandKind == "native" and "native" or "shell"
+  creatorLibraryEntryId = asString(saved.creatorLibraryEntryId)
+  creatorDescription = asString(saved.creatorDescription)
+  creatorCategoryIndex = uiStateStore.nonNegativeInteger(saved.creatorCategoryIndex, 0)
+  creatorNewCategory = asString(saved.creatorNewCategory)
+  creatorCategoryNamesFrozen = uiStateStore.copyStringArray(saved.creatorCategoryNamesFrozen)
+  creatorContextCompositor = asString(saved.creatorContextCompositor)
+  creatorContextSource = asString(saved.creatorContextSource)
+  creatorRequestId = asString(saved.creatorRequestId)
+  creatorRequestCounter = uiStateStore.nonNegativeInteger(saved.creatorRequestCounter, 0)
+  -- A request in flight cannot survive a runtime reload; restoring its busy
+  -- flag would leave the form permanently disabled. Draft fields still restore.
+  creatorBusy = false
+  creatorError = asString(saved.creatorError)
+  commandLibraryOpen = saved.commandLibraryOpen == true and creatorOpen
+  commandLibraryQuery = asString(saved.commandLibraryQuery)
+  commandLibrarySourceIndex = uiStateStore.nonNegativeInteger(saved.commandLibrarySourceIndex, 0)
+  commandLibraryCategoryIndex = uiStateStore.nonNegativeInteger(saved.commandLibraryCategoryIndex, 0)
+  commandLibraryReadinessIndex = math.min(
+    2, uiStateStore.nonNegativeInteger(saved.commandLibraryReadinessIndex, 0)
+  )
+  formMode = saved.formMode == "edit" and "edit" or "create"
+  editorMode = saved.editorMode == true
+  editingBindId = asString(saved.editingBindId)
+  editingCategory = asString(saved.editingCategory)
+  editingCapabilities = uiStateStore.copyFlatTable(saved.editingCapabilities)
+  editingAction = asString(saved.editingAction)
+  editingRequestId = asString(saved.editingRequestId)
+  local operation = asString(saved.editingOperation, "update")
+  if operation ~= "update" and operation ~= "hide" and operation ~= "restore"
+    and operation ~= "delete" and operation ~= "move" and operation ~= "reorder"
+    and operation ~= "rename_category" then
+    operation = "update"
+  end
+  editingOperation = operation
+  editingSnapshotBefore = nil
+  deleteConfirmBindId = asString(saved.deleteConfirmBindId)
+  hiddenDeleteConfirmBindId = asString(saved.hiddenDeleteConfirmBindId)
+  renamingCategoryId = asString(saved.renamingCategoryId)
+  renamingCategoryOriginal = asString(saved.renamingCategoryOriginal)
+  renamingCategoryValue = asString(saved.renamingCategoryValue)
+end
+
+function uiStateStore.initialize()
+  if uiStateStore.initialized then return end
+  uiStateStore.initialized = true
+  local configuredLayout = asString(cfg("keyboard_layout"), "100")
+  local defaultLayout = KEYBOARD_LAYOUTS[configuredLayout] ~= nil and configuredLayout or "100"
+  local saved = noctalia.state.get(uiStateStore.key)
+  if type(saved) == "table" and saved.version == uiStateStore.version then
+    uiStateStore.restore(saved)
+    if KEYBOARD_LAYOUTS[keyboardLayoutId] == nil then
+      keyboardLayoutId = defaultLayout
+    end
+  else
+    keyboardLayoutId = defaultLayout
+  end
 end
 
 local function activeKeyboardLayout()
@@ -2122,7 +2294,7 @@ local function beginBindOperation(bind, operation)
   creatorBusy = true
   creatorError = ""
   creatorOpen = false
-  noctalia.state.set(UPDATE_REQUEST_KEY, {
+  noctalia.state.set(STATE_KEY.updateRequest, {
     request_id = requestId,
     target_id = bindId,
     operation = operation,
@@ -2157,7 +2329,7 @@ local function beginHiddenOperation(bind, operation)
   creatorBusy = true
   creatorError = ""
   creatorOpen = false
-  noctalia.state.set(UPDATE_REQUEST_KEY, {
+  noctalia.state.set(STATE_KEY.updateRequest, {
     request_id = requestId,
     target_id = bindId,
     operation = operation,
@@ -2930,11 +3102,11 @@ render = function()
 end
 
 local function requestRefresh()
-  local current = tonumber(noctalia.state.get(REFRESH_KEY)) or 0
-  noctalia.state.set(REFRESH_KEY, current + 1)
+  local current = tonumber(noctalia.state.get(STATE_KEY.refresh)) or 0
+  noctalia.state.set(STATE_KEY.refresh, current + 1)
 end
 
-noctalia.state.watch(SNAPSHOT_KEY, function(value)
+noctalia.state.watch(STATE_KEY.snapshot, function(value)
   if type(value) == "table" and value.status == "loading" and snapshot.status == "ready" then
     return
   end
@@ -2946,7 +3118,7 @@ noctalia.state.watch(SNAPSHOT_KEY, function(value)
   render()
 end)
 
-noctalia.state.watch(CREATE_RESULT_KEY, function(result)
+noctalia.state.watch(STATE_KEY.createResult, function(result)
   if formMode ~= "create" or type(result) ~= "table"
     or tostring(result.request_id or "") ~= creatorRequestId or not creatorBusy then
     return
@@ -2962,10 +3134,11 @@ noctalia.state.watch(CREATE_RESULT_KEY, function(result)
     creatorError = asString(result.error, "write_failed")
     noctalia.notifyError(tr("title"), creatorErrorText())
   end
+  uiStateStore.save()
   render()
 end)
 
-noctalia.state.watch(UPDATE_RESULT_KEY, function(result)
+noctalia.state.watch(STATE_KEY.updateResult, function(result)
   if formMode ~= "edit" or type(result) ~= "table"
     or tostring(result.request_id or "") ~= editingRequestId or not creatorBusy then
     return
@@ -2994,6 +3167,7 @@ noctalia.state.watch(UPDATE_RESULT_KEY, function(result)
   editingOperation = "update"
   deleteConfirmBindId = ""
   hiddenDeleteConfirmBindId = ""
+  uiStateStore.save()
   render()
 end)
 
@@ -3003,26 +3177,15 @@ function onOpen(_context)
   -- opening the panel so toggling/filtering the picker stays inside one
   -- callback budget.
   commandLibraryMeta()
-  local configuredLayout = asString(cfg("keyboard_layout"), "100")
-  keyboardLayoutId = KEYBOARD_LAYOUTS[configuredLayout] ~= nil and configuredLayout or "100"
-  local current = noctalia.state.get(SNAPSHOT_KEY)
+  uiStateStore.initialize()
+  local current = noctalia.state.get(STATE_KEY.snapshot)
   snapshot = type(current) == "table" and current or EMPTY_SNAPSHOT
-  searchQuery = ""
+  -- Re-key inputs/selects on every open so the UI remounts from the preserved
+  -- draft instead of stale widget state from before the panel closed.
   searchRevision += 1
-  if creatorBusy then
-    creatorOpen = editingOperation == "update"
-    viewMode = formMode == "edit" and "list" or "keyboard"
-  else
-    creatorOpen = false
-    creatorError = ""
-    editorMode = false
-    formMode = "create"
-    editingBindId = ""
-    editingOperation = "update"
-    deleteConfirmBindId = ""
-    hiddenDeleteConfirmBindId = ""
-    clearCategoryRename()
-  end
+  creatorRevision += 1
+  commandLibraryRevision += 1
+  renamingCategoryRevision += 1
   -- A "loading" snapshot observed at open time cannot still be in flight: the
   -- service keeps running while the panel is closed, so any refresh it had
   -- accepted has long since published. Treat it as stale (e.g. an interrupted
@@ -3031,6 +3194,14 @@ function onOpen(_context)
     requestRefresh()
   end
   render()
+end
+
+function onClose()
+  uiStateStore.save()
+end
+
+function onExit(_signal, _reason)
+  uiStateStore.save()
 end
 
 function onConfigChanged()
@@ -3200,7 +3371,7 @@ function onCategoryRenameSave()
       creatorBusy = false
       creatorError = "category_changed"
     else
-      noctalia.state.set(UPDATE_REQUEST_KEY, {
+      noctalia.state.set(STATE_KEY.updateRequest, {
         request_id = requestId,
         operation = "rename_category",
         compositor = creatorContextCompositor,
@@ -3370,10 +3541,10 @@ function onCreatorSave()
       editingOperation = "update"
       editingRequestId = requestId
       request.target_id = editingBindId
-      noctalia.state.set(UPDATE_REQUEST_KEY, request)
+      noctalia.state.set(STATE_KEY.updateRequest, request)
     else
       creatorRequestId = requestId
-      noctalia.state.set(CREATE_REQUEST_KEY, request)
+      noctalia.state.set(STATE_KEY.createRequest, request)
     end
   end
   render()
@@ -3433,7 +3604,7 @@ function onBindDropped(bindId, targetCategory)
     creatorBusy = false
     return
   end
-  noctalia.state.set(UPDATE_REQUEST_KEY, {
+  noctalia.state.set(STATE_KEY.updateRequest, {
     request_id = requestId,
     target_id = editingBindId,
     operation = "move",
@@ -3476,7 +3647,7 @@ function onBindReordered(bindId, targetValue)
     creatorBusy = false
     return
   end
-  noctalia.state.set(UPDATE_REQUEST_KEY, {
+  noctalia.state.set(STATE_KEY.updateRequest, {
     request_id = requestId,
     target_id = editingBindId,
     anchor_id = asString(anchor.id),
