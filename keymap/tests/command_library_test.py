@@ -64,6 +64,24 @@ assert all("#" not in entry["template"]
 assert all(not entry["template"].startswith(("spawn ", "spawn-floating ")) or entry["id"] in {"umbriel/spawn", "umbriel/spawn-floating"}
            for entry in entries if entry["source"] == "umbriel")
 
+# These Umbriel actions reject a bare action name with "scratchpad name
+# required"; prompt for the scratchpad argument instead of letting the writer
+# discover the invalid command only after the compositor rejects the config.
+for scratchpad_action in (
+    "scratchpad-focus-next",
+    "scratchpad-toggle",
+    "scratchpad-window-cycle",
+    "scratchpad-window-cycle-previous",
+    "scratchpad-window-show-next",
+    "scratchpad-window-show-previous",
+    "window-move-to-scratchpad",
+    "window-restore-from-scratchpad",
+    "window-toggle-scratchpad",
+):
+    entry = by_id["umbriel/" + scratchpad_action]
+    assert entry["template"] == scratchpad_action + " {{scratchpad}}", entry
+    assert entry["usage"] == scratchpad_action + " <scratchpad>", entry
+
 # The retained UI deliberately renders only a small result window and passes
 # closures directly instead of registering callback names in the script global
 # environment. Keep this assertion aligned with the plugin API 9 callback form.

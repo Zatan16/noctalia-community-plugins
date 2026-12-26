@@ -81,6 +81,12 @@ noctalia = {
 						kind = "native",
 						template = "workspace-switch {{index}}",
 					},
+					{
+						id = "umbriel/scratchpad-toggle",
+						source = "umbriel",
+						kind = "native",
+						template = "scratchpad-toggle {{scratchpad}}",
+					},
 				},
 			}
 		end,
@@ -247,6 +253,34 @@ s = create({
 })
 local createdLibrary = assert(findBind(s, function(bind) return bind.description == "Created library bind" end))
 assert(createdLibrary.command == "workspace-switch 3" and createdLibrary.dispatcher == "workspace-switch", "library create")
+
+-- Scratchpad actions need their scratchpad argument before saving.
+s = create({
+	modifiers = { "SUPER" }, keys = { "F7" }, activation = "press",
+	command = "scratchpad-toggle Default", command_kind = "native",
+	library_entry_id = "umbriel/scratchpad-toggle",
+	description = "Toggle scratchpad", category = "Apps",
+})
+local createdScratchpad = assert(findBind(s, function(bind) return bind.description == "Toggle scratchpad" end))
+assert(createdScratchpad.command == "scratchpad-toggle Default"
+	and createdScratchpad.dispatcher == "scratchpad-toggle", "scratchpad library create")
+content = files["/fixture/config.toml"]
+assert(content:find('"Mod+F7" = "scratchpad-toggle Default"', 1, true), "scratchpad output")
+
+stateValues["keymap.create_result"] = nil
+noctalia.state.set("keymap.create_request", {
+	request_id = nextId("create"),
+	compositor = "Umbriel",
+	source = "/fixture/config.toml",
+	modifiers = { "SUPER" }, keys = { "F6" }, activation = "press",
+	command = "scratchpad-toggle", command_kind = "native",
+	library_entry_id = "umbriel/scratchpad-toggle",
+	description = "Missing scratchpad", category = "Apps",
+})
+local missingScratchpad = stateValues["keymap.create_result"]
+assert(type(missingScratchpad) == "table" and missingScratchpad.ok == false
+	and missingScratchpad.error == "library_entry_invalid",
+	"missing scratchpad argument accepted: " .. tostring(missingScratchpad and missingScratchpad.error))
 
 -- Invalid library template is rejected.
 stateValues["keymap.create_result"] = nil

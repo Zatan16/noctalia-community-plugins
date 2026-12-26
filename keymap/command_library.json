@@ -3623,48 +3623,48 @@
       "source": "umbriel",
       "category": "windows",
       "kind": "native",
-      "template": "scratchpad-focus-next",
-      "usage": "scratchpad-focus-next"
+      "template": "scratchpad-focus-next {{scratchpad}}",
+      "usage": "scratchpad-focus-next <scratchpad>"
     },
     {
       "id": "umbriel/scratchpad-toggle",
       "source": "umbriel",
       "category": "windows",
       "kind": "native",
-      "template": "scratchpad-toggle",
-      "usage": "scratchpad-toggle"
+      "template": "scratchpad-toggle {{scratchpad}}",
+      "usage": "scratchpad-toggle <scratchpad>"
     },
     {
       "id": "umbriel/scratchpad-window-cycle",
       "source": "umbriel",
       "category": "windows",
       "kind": "native",
-      "template": "scratchpad-window-cycle",
-      "usage": "scratchpad-window-cycle"
+      "template": "scratchpad-window-cycle {{scratchpad}}",
+      "usage": "scratchpad-window-cycle <scratchpad>"
     },
     {
       "id": "umbriel/scratchpad-window-cycle-previous",
       "source": "umbriel",
       "category": "windows",
       "kind": "native",
-      "template": "scratchpad-window-cycle-previous",
-      "usage": "scratchpad-window-cycle-previous"
+      "template": "scratchpad-window-cycle-previous {{scratchpad}}",
+      "usage": "scratchpad-window-cycle-previous <scratchpad>"
     },
     {
       "id": "umbriel/scratchpad-window-show-next",
       "source": "umbriel",
       "category": "windows",
       "kind": "native",
-      "template": "scratchpad-window-show-next",
-      "usage": "scratchpad-window-show-next"
+      "template": "scratchpad-window-show-next {{scratchpad}}",
+      "usage": "scratchpad-window-show-next <scratchpad>"
     },
     {
       "id": "umbriel/scratchpad-window-show-previous",
       "source": "umbriel",
       "category": "windows",
       "kind": "native",
-      "template": "scratchpad-window-show-previous",
-      "usage": "scratchpad-window-show-previous"
+      "template": "scratchpad-window-show-previous {{scratchpad}}",
+      "usage": "scratchpad-window-show-previous <scratchpad>"
     },
     {
       "id": "umbriel/window-center",
@@ -3975,8 +3975,8 @@
       "source": "umbriel",
       "category": "windows",
       "kind": "native",
-      "template": "window-move-to-scratchpad",
-      "usage": "window-move-to-scratchpad"
+      "template": "window-move-to-scratchpad {{scratchpad}}",
+      "usage": "window-move-to-scratchpad <scratchpad>"
     },
     {
       "id": "umbriel/window-move-up",
@@ -3991,8 +3991,8 @@
       "source": "umbriel",
       "category": "windows",
       "kind": "native",
-      "template": "window-restore-from-scratchpad",
-      "usage": "window-restore-from-scratchpad"
+      "template": "window-restore-from-scratchpad {{scratchpad}}",
+      "usage": "window-restore-from-scratchpad <scratchpad>"
     },
     {
       "id": "umbriel/window-restore-minimized",
@@ -4151,8 +4151,8 @@
       "source": "umbriel",
       "category": "windows",
       "kind": "native",
-      "template": "window-toggle-scratchpad",
-      "usage": "window-toggle-scratchpad"
+      "template": "window-toggle-scratchpad {{scratchpad}}",
+      "usage": "window-toggle-scratchpad <scratchpad>"
     },
     {
       "id": "umbriel/window-toggle-windowed-fullscreen",
