@@ -471,8 +471,8 @@
       }
     },
     "umbriel_config": {
-      "label": "Umbriel config file",
-      "description": "The TOML file Keymap reads and edits for Umbriel keybindings."
+      "label": "Umbriel configuration",
+      "description": "Main TOML configuration file. Include directives are followed recursively."
     }
   },
   "title": "Keymap",
