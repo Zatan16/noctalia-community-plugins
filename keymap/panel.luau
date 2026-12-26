@@ -1340,17 +1340,27 @@ local function commandLibraryCategoryLabel(category)
   return translated ~= key and translated or category
 end
 
+local function commandLibraryCompositorEnabled()
+  if formMode ~= "edit" then return true end
+  -- Umbriel's writer can replace or switch native actions while editing.
+  -- Other compositors only allow shell command edits in place, so their
+  -- compositor-native library entries stay creation-only.
+  return normalized(snapshot.compositor) == "umbriel" and editingCapabilities.command == true
+end
+
 local function commandLibrarySourceIds()
   local result = { "", "noctalia" }
   local compositorSource = commandLibraryCompositorSource()
-  if formMode ~= "edit" and compositorSource ~= "" then result[#result + 1] = compositorSource end
+  if commandLibraryCompositorEnabled() and compositorSource ~= "" then
+    result[#result + 1] = compositorSource
+  end
   return result
 end
 
 local function commandLibraryEntryAllowed(entry)
   if type(entry) ~= "table" then return false end
   if entry.source == "noctalia" then return entry.kind == "shell" end
-  return formMode ~= "edit" and entry.kind == "native"
+  return commandLibraryCompositorEnabled() and entry.kind == "native"
     and entry.source == commandLibraryCompositorSource()
 end
 

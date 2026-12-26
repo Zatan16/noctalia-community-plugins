@@ -273,6 +273,16 @@ assert(content:find('"Mod+Alt+F8" = { release = "session-quit" }', 1, true), "re
 local createdRelease = assert(findBind(s, function(bind) return bind.description == "Created release bind" end))
 assert(createdRelease.activation == "release", "release activation")
 
+-- Editing an existing bind from the library (the edit dialog now exposes
+-- Umbriel native actions) persists the chosen template and entry id.
+local beforeLibraryEdit = assert(findBind(s, function(bind) return bind.command == "window-toggle-maximize" end))
+s = update(updateFor(beforeLibraryEdit, {
+	command = "workspace-switch 2", command_kind = "native",
+	library_entry_id = "umbriel/workspace-switch", category = "Windows",
+}))
+local afterLibraryEdit = assert(findBind(s, function(bind) return bind.command == "workspace-switch 2" end))
+assert(afterLibraryEdit.dispatcher == "workspace-switch", "library edit dispatcher")
+
 -- Editing an existing native bind and persisting a custom description.
 s = update(updateFor(native, {
 	command = "window-toggle-floating", category = "Apps",
