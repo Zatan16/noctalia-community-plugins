@@ -120,7 +120,8 @@
       "ready": "Ready",
       "requires_input": "Needs input",
       "search_placeholder": "Search commands, actions, or categories",
-      "showing": "Showing {shown} of {total} matching commands",
+      "showing": "{total} matching commands",
+      "showing_one": "1 matching command",
       "sources": {
         "hyprland": "Hyprland",
         "mangowc": "MangoWC",

@@ -82,10 +82,11 @@ for scratchpad_action in (
     assert entry["template"] == scratchpad_action + " {{scratchpad}}", entry
     assert entry["usage"] == scratchpad_action + " <scratchpad>", entry
 
-# The retained UI deliberately renders only a small result window and passes
-# closures directly instead of registering callback names in the script global
+# Render every matching command inside a scrolling viewport and pass closures
+# directly instead of registering callback names in the script global
 # environment. Keep this assertion aligned with the plugin API 9 callback form.
-assert "local visibleCount = math.min(#matches, 6)" in panel
+assert "for index = 1, #matches do" in panel
+assert "ui.scroll(" in panel
 assert "local selectedEntry = entry" in panel
 assert "onClick = useCallback" in panel
 assert "finishDynamicCallbackRender()" not in panel

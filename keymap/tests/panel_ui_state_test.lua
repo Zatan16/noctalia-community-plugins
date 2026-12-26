@@ -72,6 +72,16 @@ local function trim(value)
   return (tostring(value):gsub("^%s*(.-)%s*$", "%1"))
 end
 
+local function translate(key, args)
+  local text = key
+  if type(args) == "table" then
+    for name, value in pairs(args) do
+      text = text:gsub("{" .. name .. "}", tostring(value))
+    end
+  end
+  return text
+end
+
 local function makeUiNode(name, props, children)
   return { type = name, props = props or {}, children = children or {} }
 end
@@ -107,13 +117,13 @@ local function loadPanel(shared)
       end,
     },
     string = { trim = trim },
-    tr = function(key) return key end,
-    trp = function(key) return key end,
+    tr = translate,
+    trp = translate,
     readFile = function(path)
       if path == "command_library.json" then return "{}" end
       return nil
     end,
-    json = { decode = function() return library end, encode = function() return "{}" end },
+    json = { decode = function() return shared.library or library end, encode = function() return "{}" end },
     notify = function() end,
     notifyError = function() end,
     expandPath = function(path) return path end,
@@ -344,5 +354,106 @@ local confirmButton = assert(
   "delete confirmation button missing after restore"
 )
 assert(confirmButton.props.variant == "destructive", "delete confirmation state was not restored")
+
+-- The command picker shows every matching command in a bounded scroll area.
+local scratchEntries = {}
+for index = 1, 9 do
+  scratchEntries[#scratchEntries + 1] = {
+    id = "umbriel/scratchpad-" .. index,
+    source = "umbriel",
+    category = "windows",
+    kind = "native",
+    template = "scratchpad-action-" .. index .. " {{scratchpad}}",
+    usage = "scratchpad-action-" .. index .. " <scratchpad>",
+  }
+end
+local pickerShared = {
+  values = { ["keymap.snapshot"] = snapshot },
+  watchers = {},
+  library = { schema = 1, entries = scratchEntries },
+}
+local pickerPanel = loadPanel(pickerShared)
+pickerPanel.env.onOpen({})
+pickerPanel.env.onCreatorToggle()
+pickerPanel.env.onCommandLibraryToggle()
+pickerPanel.env.onCommandLibraryQueryChanged("scratchpad")
+local useButtons = {}
+local scrollNode = nil
+local countLabel = nil
+walk(pickerPanel.tree(), function(node)
+  if node.type == "button" and node.props.text == translate("panel.command_library.use") then
+    useButtons[#useButtons + 1] = node
+  elseif node.type == "scroll" then
+    scrollNode = node
+  elseif node.type == "label" and node.props.text == "panel.command_library.showing" then
+    countLabel = node.props.text
+  end
+end)
+assert(#useButtons == 9, "picker did not render all matching commands: " .. tostring(#useButtons))
+assert(scrollNode ~= nil, "picker results are not inside a scroll container")
+assert(scrollNode.props.height == 222, "picker scroll area did not get a bounded height")
+assert(countLabel == "panel.command_library.showing", "picker count label mismatch: " .. tostring(countLabel))
+useButtons[9].props.onClick()
+local selectedCommand = assert(findInput(pickerPanel.tree(), "creator-command-"), "command input missing after use")
+assert(selectedCommand.props.value == "scratchpad-action-9 {{scratchpad}}", "last picker result did not apply")
+
+local singleShared = {
+  values = { ["keymap.snapshot"] = snapshot },
+  watchers = {},
+  library = library,
+}
+local singlePanel = loadPanel(singleShared)
+singlePanel.env.onOpen({})
+singlePanel.env.onCreatorToggle()
+singlePanel.env.onCommandLibraryToggle()
+singlePanel.env.onCommandLibraryQueryChanged("window")
+local singleScroll = nil
+local singleLabel = nil
+walk(singlePanel.tree(), function(node)
+  if node.type == "scroll" then
+    singleScroll = node
+  elseif node.type == "label" and node.props.text == "panel.command_library.showing_one" then
+    singleLabel = node.props.text
+  end
+end)
+assert(singleScroll ~= nil and singleScroll.props.height == nil,
+  "single picker result should not force a bounded scroll height")
+assert(singleLabel == "panel.command_library.showing_one", "single result label mismatch: " .. tostring(singleLabel))
+
+-- Large result sets exceed the host's 256-child container limit, so rows are
+-- split into columns while still remaining all present in the scroll area.
+local largeEntries = {}
+for index = 1, 300 do
+  largeEntries[#largeEntries + 1] = {
+    id = "umbriel/large-" .. index,
+    source = "umbriel",
+    category = "windows",
+    kind = "native",
+    template = "large-action-" .. index,
+    usage = "large-action-" .. index,
+  }
+end
+local largeShared = {
+  values = { ["keymap.snapshot"] = snapshot },
+  watchers = {},
+  library = { schema = 1, entries = largeEntries },
+}
+local largePanel = loadPanel(largeShared)
+largePanel.env.onOpen({})
+largePanel.env.onCreatorToggle()
+largePanel.env.onCommandLibraryToggle()
+largePanel.env.onCommandLibraryQueryChanged("large-action")
+local largeButtons = 0
+local largestChildren = 0
+walk(largePanel.tree(), function(node)
+  if node.type == "button" and node.props.text == translate("panel.command_library.use") then
+    largeButtons = largeButtons + 1
+  end
+  if type(node.children) == "table" and #node.children > largestChildren then
+    largestChildren = #node.children
+  end
+end)
+assert(largeButtons == 300, "large picker did not render every command: " .. tostring(largeButtons))
+assert(largestChildren <= 256, "large picker exceeded host child limit: " .. tostring(largestChildren))
 
 print("panel UI state tests: ok")

@@ -1726,8 +1726,7 @@ local function commandLibraryNode()
   end
   local matches = commandLibraryFilteredEntries()
   local resultNodes = {}
-  local visibleCount = math.min(#matches, 6)
-  for index = 1, visibleCount do
+  for index = 1, #matches do
     local item = matches[index]
     local entry = item.entry
     local selectedEntry = entry
@@ -1766,6 +1765,17 @@ local function commandLibraryNode()
       text = tr("panel.command_library.no_results"), color = "on_surface_variant", fontSize = 10,
     })
   end
+  -- The host caps each container at 256 children. Group rows in columns so
+  -- every match stays reachable inside the scrolling result list.
+  local resultGroups = {}
+  local groupSize = 64
+  for startIndex = 1, #resultNodes, groupSize do
+    local group = {}
+    for index = startIndex, math.min(#resultNodes, startIndex + groupSize - 1) do
+      group[#group + 1] = resultNodes[index]
+    end
+    resultGroups[#resultGroups + 1] = ui.column({ gap = 3, align = "stretch" }, group)
+  end
   return ui.column({
     gap = 6, paddingH = 8, paddingV = 8, radius = 8,
     fill = colorWithOpacity(cfg("card_color"), "surface", 0.35),
@@ -1803,10 +1813,17 @@ local function commandLibraryNode()
       }),
     }),
     ui.label({
-      text = tr("panel.command_library.showing", { shown = visibleCount, total = #matches }),
+      text = tr(
+        #matches == 1 and "panel.command_library.showing_one"
+          or "panel.command_library.showing",
+        { total = #matches }
+      ),
       color = "on_surface_variant", fontSize = 9,
     }),
-    ui.column({ gap = 3 }, resultNodes),
+    ui.scroll(
+      { gap = 3, height = #matches > 6 and 222 or nil, align = "stretch" },
+      resultGroups
+    ),
   })
 end
 
