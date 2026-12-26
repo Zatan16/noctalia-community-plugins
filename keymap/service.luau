@@ -37,6 +37,9 @@ local function configuredCompositor()
 	if selected ~= "auto" then
 		return selected
 	end
+	if environment("UMBRIEL_SOCKET") ~= "" then
+		return "umbriel"
+	end
 	if environment("NIRI_SOCKET") ~= "" then
 		return "niri"
 	end
@@ -49,6 +52,9 @@ local function configuredCompositor()
 	local desktop = (environment("XDG_CURRENT_DESKTOP")
 		.. ":" .. environment("XDG_SESSION_DESKTOP")
 		.. ":" .. environment("DESKTOP_SESSION")):lower()
+	if desktop:find("umbriel", 1, true) ~= nil then
+		return "umbriel"
+	end
 	if desktop:find("niri", 1, true) ~= nil then
 		return "niri"
 	end
