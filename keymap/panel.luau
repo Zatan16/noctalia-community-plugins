@@ -112,6 +112,14 @@ end
 local NIL_CACHE_VALUE = {}
 local configCache = {}
 local translationCache = {}
+local hostValueGeneration = 0
+
+local commandLibraryMetaGeneration = nil
+local commandLibraryMetaCache = nil
+local commandLibraryCategoryCacheKey = nil
+local commandLibraryCategoryCache = nil
+local commandLibraryFilteredCacheKey = nil
+local commandLibraryFilteredCache = nil
 
 local function tr(key, args)
   if args ~= nil then
@@ -139,6 +147,7 @@ end
 local function clearHostValueCaches()
   configCache = {}
   translationCache = {}
+  hostValueGeneration += 1
 end
 
 local function asString(value, fallback)
@@ -252,7 +261,15 @@ local function canonicalKey(value)
   return key
 end
 
+local modifierSignatureCache = setmetatable({}, { __mode = "k" })
+
 local function modifierSignature(modifiers)
+  if type(modifiers) == "table" then
+    local cached = modifierSignatureCache[modifiers]
+    if cached ~= nil then
+      return cached
+    end
+  end
   local enabled = {}
   local extras = {}
   for _, modifier in ipairs(asArray(modifiers)) do
@@ -273,16 +290,25 @@ local function modifierSignature(modifiers)
   for _, modifier in ipairs(extras) do
     ordered[#ordered + 1] = modifier
   end
-  return table.concat(ordered, "+")
+  local signature = table.concat(ordered, "+")
+  if type(modifiers) == "table" then
+    modifierSignatureCache[modifiers] = signature
+  end
+  return signature
 end
 
 local function activeModifierSignature()
+  local super = activeModifiers.SUPER
+  local ctrl = activeModifiers.CTRL
+  local shift = activeModifiers.SHIFT
+  local alt = activeModifiers.ALT
+  if not super and not ctrl and not shift and not alt then return "" end
+  if ctrl and shift and alt and not super then return "CTRL+SHIFT+ALT" end
   local ordered = {}
-  for _, modifier in ipairs(MODIFIER_ORDER) do
-    if activeModifiers[modifier] then
-      ordered[#ordered + 1] = modifier
-    end
-  end
+  if super then ordered[#ordered + 1] = "SUPER" end
+  if ctrl then ordered[#ordered + 1] = "CTRL" end
+  if shift then ordered[#ordered + 1] = "SHIFT" end
+  if alt then ordered[#ordered + 1] = "ALT" end
   return table.concat(ordered, "+")
 end
 
@@ -413,12 +439,16 @@ local function bindMatches(bind, needle)
 end
 
 local function filteredCategories()
-  local result = {}
   local needle = normalized(searchQuery)
+  local source = asArray(snapshot.categories)
+  if needle == "" then
+    return source
+  end
+  local result = {}
 
-  for _, category in ipairs(asArray(snapshot.categories)) do
+  for _, category in ipairs(source) do
     local binds = asArray(category.binds)
-    if needle == "" or contains(category.name, needle) then
+    if contains(category.name, needle) then
       result[#result + 1] = {
         id = asString(category.id, asString(category.name)),
         name = asString(category.name, tr("panel.uncategorized")),
@@ -445,10 +475,14 @@ local function filteredCategories()
 end
 
 local function filteredHidden()
-  local result = {}
+  local hidden = asArray(snapshot.hidden)
   local needle = normalized(searchQuery)
-  for _, bind in ipairs(asArray(snapshot.hidden)) do
-    if needle == "" or bindMatches(bind, needle) or contains(bind.category, needle) then
+  if needle == "" then
+    return hidden
+  end
+  local result = {}
+  for _, bind in ipairs(hidden) do
+    if bindMatches(bind, needle) or contains(bind.category, needle) then
       result[#result + 1] = bind
     end
   end
@@ -1264,29 +1298,56 @@ local function creatorKeysDisplay()
   return table.concat(labels, ", ")
 end
 
-local function creatorConflict(index)
-  local signature = activeModifierSignature()
+local creatorConflictSnapshot = nil
+local creatorConflictIndex = nil
+
+local function rebuildCreatorConflictIndex()
+  local index = {}
   for _, category in ipairs(asArray(snapshot.categories)) do
+    local categoryName = asString(category.name, tr("panel.uncategorized"))
     for _, bind in ipairs(asArray(category.binds)) do
-      if not (formMode == "edit" and asString(bind.id) == editingBindId) then
-        local combos = type(bind.combos) == "table" and #bind.combos > 0 and bind.combos
-          or { { modifiers = bind.modifiers, key = bind.key, keys = bind.keys } }
-        for _, combo in ipairs(combos) do
-          if modifierSignature(combo.modifiers) == signature
-            and asString(bind.activation, "press") == creatorActivation then
-            local rawKeys = type(combo.keys) == "table" and combo.keys or expandedKeys(combo.key)
-            if #rawKeys == #creatorKeys then
-              local matches = true
-              for index, rawKey in ipairs(rawKeys) do
-                if canonicalKey(rawKey) ~= creatorKeys[index] then matches = false break end
-              end
-              if matches then
-                return { bind = bind, category = asString(category.name, tr("panel.uncategorized")) }
-              end
-            end
-          end
+      local activation = asString(bind.activation, "press")
+      local entry = { bind = bind, category = categoryName }
+      local function addCombo(modifiers, rawKeys)
+        local signature = modifierSignature(modifiers)
+        local keys = {}
+        for keyIndex, rawKey in ipairs(rawKeys) do
+          keys[keyIndex] = canonicalKey(rawKey)
         end
+        local lookup = signature .. "|" .. activation .. "|" .. table.concat(keys, "\31")
+        local bucket = index[lookup]
+        if bucket == nil then
+          bucket = {}
+          index[lookup] = bucket
+        end
+        bucket[#bucket + 1] = entry
       end
+      if type(bind.combos) == "table" and #bind.combos > 0 then
+        for _, combo in ipairs(bind.combos) do
+          local rawKeys = type(combo.keys) == "table" and combo.keys or expandedKeys(combo.key)
+          addCombo(combo.modifiers, rawKeys)
+        end
+      else
+        local rawKeys = type(bind.keys) == "table" and bind.keys or expandedKeys(bind.key)
+        addCombo(bind.modifiers, rawKeys)
+      end
+    end
+  end
+  creatorConflictSnapshot = snapshot
+  creatorConflictIndex = index
+end
+
+local function creatorConflict(index)
+  if creatorConflictSnapshot ~= snapshot or creatorConflictIndex == nil then
+    rebuildCreatorConflictIndex()
+  end
+  local lookup = activeModifierSignature() .. "|" .. creatorActivation .. "|"
+    .. table.concat(creatorKeys, "\31")
+  local bucket = creatorConflictIndex[lookup]
+  if bucket == nil then return nil end
+  for _, entry in ipairs(bucket) do
+    if not (formMode == "edit" and asString(entry.bind.id) == editingBindId) then
+      return { bind = entry.bind, category = entry.category }
     end
   end
   return nil
@@ -1301,7 +1362,7 @@ local function creatorErrorText()
   return translated ~= key and translated or creatorError
 end
 
-local function creatorCanSave(index)
+local function creatorCanSave(index, conflictChecked, conflict)
   local compositor = normalized(snapshot.compositor)
   if snapshot.status ~= "ready" or snapshot.compositor ~= creatorContextCompositor
     or snapshot.source ~= creatorContextSource or creatorBusy or #creatorKeys == 0
@@ -1316,7 +1377,10 @@ local function creatorCanSave(index)
   if compositor == "niri" and creatorActivation == "release" then
     return false
   end
-  return creatorConflict(index) == nil
+  if not conflictChecked then
+    conflict = creatorConflict(index)
+  end
+  return conflict == nil
 end
 
 local function commandLibraryCompositorSource()
@@ -1364,14 +1428,71 @@ local function commandLibraryEntryAllowed(entry)
     and entry.source == commandLibraryCompositorSource()
 end
 
+local function commandLibraryMeta()
+  if commandLibraryMetaCache ~= nil and commandLibraryMetaGeneration == hostValueGeneration then
+    return commandLibraryMetaCache
+  end
+  local sourceLabels = {}
+  local categoryLabels = {}
+  local result = {}
+  for _, entry in ipairs(asArray(COMMAND_LIBRARY.entries)) do
+    if type(entry) == "table" then
+      local source = asString(entry.source)
+      local category = asString(entry.category)
+      local sourceLabel = sourceLabels[source]
+      if sourceLabel == nil then
+        sourceLabel = commandLibrarySourceLabel(source)
+        sourceLabels[source] = sourceLabel
+      end
+      local categoryLabel = categoryLabels[category]
+      if categoryLabel == nil then
+        categoryLabel = commandLibraryCategoryLabel(category)
+        categoryLabels[category] = categoryLabel
+      end
+      local id = asString(entry.id)
+      local template = asString(entry.template)
+      local usage = asString(entry.usage)
+      result[#result + 1] = {
+        entry = entry,
+        id = id,
+        source = source,
+        kind = asString(entry.kind, "shell"),
+        category = category,
+        template = template,
+        usage = usage ~= "" and usage or id,
+        needsInput = template:find("{{", 1, true) ~= nil,
+        sourceLabel = sourceLabel,
+        categoryLabel = categoryLabel,
+        haystack = string.lower(id .. " " .. template .. " " .. usage .. " "
+          .. sourceLabel .. " " .. categoryLabel),
+      }
+    end
+  end
+  commandLibraryMetaGeneration = hostValueGeneration
+  commandLibraryMetaCache = result
+  commandLibraryCategoryCacheKey = nil
+  commandLibraryCategoryCache = nil
+  commandLibraryFilteredCacheKey = nil
+  commandLibraryFilteredCache = nil
+  return result
+end
+
 local function commandLibraryCategoryIds()
+  local enabled = commandLibraryCompositorEnabled()
+  local compositorSource = commandLibraryCompositorSource()
   local sourceIds = commandLibrarySourceIds()
   local selectedSource = sourceIds[commandLibrarySourceIndex + 1] or ""
+  local key = tostring(enabled) .. "|" .. compositorSource .. "|" .. selectedSource
+  if commandLibraryCategoryCacheKey == key and commandLibraryCategoryCache ~= nil then
+    return commandLibraryCategoryCache
+  end
   local seen = {}
-  for _, entry in ipairs(asArray(COMMAND_LIBRARY.entries)) do
-    if commandLibraryEntryAllowed(entry) and type(entry.category) == "string"
-      and (selectedSource == "" or entry.source == selectedSource) then
-      seen[entry.category] = true
+  for _, item in ipairs(commandLibraryMeta()) do
+    local allowed = item.source == "noctalia" and item.kind == "shell"
+      or (enabled and item.kind == "native" and item.source == compositorSource)
+    if allowed and item.category ~= ""
+      and (selectedSource == "" or item.source == selectedSource) then
+      seen[item.category] = true
     end
   end
   local result = {}
@@ -1379,34 +1500,41 @@ local function commandLibraryCategoryIds()
   table.sort(result, function(left, right)
     return commandLibraryCategoryLabel(left):lower() < commandLibraryCategoryLabel(right):lower()
   end)
+  commandLibraryCategoryCacheKey = key
+  commandLibraryCategoryCache = result
   return result
 end
 
 local function commandLibraryFilteredEntries()
+  local enabled = commandLibraryCompositorEnabled()
+  local compositorSource = commandLibraryCompositorSource()
   local sourceIds = commandLibrarySourceIds()
   local selectedSource = sourceIds[commandLibrarySourceIndex + 1] or ""
   local categoryIds = commandLibraryCategoryIds()
   local selectedCategory = categoryIds[commandLibraryCategoryIndex] or ""
   local query = normalized(commandLibraryQuery)
+  local key = tostring(enabled) .. "|" .. compositorSource .. "|" .. selectedSource .. "|"
+    .. selectedCategory .. "|" .. tostring(commandLibraryReadinessIndex) .. "|" .. query
+  if commandLibraryFilteredCacheKey == key and commandLibraryFilteredCache ~= nil then
+    return commandLibraryFilteredCache
+  end
   local result = {}
-  for _, entry in ipairs(asArray(COMMAND_LIBRARY.entries)) do
-    if commandLibraryEntryAllowed(entry)
-      and (selectedSource == "" or entry.source == selectedSource)
-      and (selectedCategory == "" or entry.category == selectedCategory) then
-      local needsInput = asString(entry.template):find("{{", 1, true) ~= nil
+  for _, item in ipairs(commandLibraryMeta()) do
+    local allowed = item.source == "noctalia" and item.kind == "shell"
+      or (enabled and item.kind == "native" and item.source == compositorSource)
+    if allowed
+      and (selectedSource == "" or item.source == selectedSource)
+      and (selectedCategory == "" or item.category == selectedCategory) then
       local readinessMatches = commandLibraryReadinessIndex == 0
-        or (commandLibraryReadinessIndex == 1 and not needsInput)
-        or (commandLibraryReadinessIndex == 2 and needsInput)
-      local haystack = normalized(table.concat({
-        asString(entry.id), asString(entry.template), asString(entry.usage),
-        commandLibrarySourceLabel(asString(entry.source)),
-        commandLibraryCategoryLabel(asString(entry.category)),
-      }, " "))
-      if readinessMatches and (query == "" or haystack:find(query, 1, true) ~= nil) then
-        result[#result + 1] = entry
+        or (commandLibraryReadinessIndex == 1 and not item.needsInput)
+        or (commandLibraryReadinessIndex == 2 and item.needsInput)
+      if readinessMatches and (query == "" or item.haystack:find(query, 1, true) ~= nil) then
+        result[#result + 1] = item
       end
     end
   end
+  commandLibraryFilteredCacheKey = key
+  commandLibraryFilteredCache = result
   return result
 end
 
@@ -1428,7 +1556,8 @@ local function commandLibraryNode()
   local resultNodes = {}
   local visibleCount = math.min(#matches, 6)
   for index = 1, visibleCount do
-    local entry = matches[index]
+    local item = matches[index]
+    local entry = item.entry
     local selectedEntry = entry
     local useCallback = function()
       creatorCommand = asString(selectedEntry.template)
@@ -1441,18 +1570,17 @@ local function commandLibraryNode()
     end
     resultNodes[#resultNodes + 1] = ui.row({ gap = 6, align = "center" }, {
       ui.glyph({
-        name = entry.kind == "native" and "binary-tree" or "terminal-2",
-        size = 15, color = entry.kind == "native" and "primary" or "on_surface_variant",
+        name = item.kind == "native" and "binary-tree" or "terminal-2",
+        size = 15, color = item.kind == "native" and "primary" or "on_surface_variant",
       }),
       ui.column({ gap = 1, flexGrow = 1 }, {
-        ui.label({ text = asString(entry.usage, asString(entry.id)), fontSize = 10, maxLines = 1 }),
+        ui.label({ text = item.usage, fontSize = 10, maxLines = 1 }),
         ui.label({
-          text = commandLibrarySourceLabel(asString(entry.source)) .. " · "
-            .. commandLibraryCategoryLabel(asString(entry.category)),
+          text = item.sourceLabel .. " · " .. item.categoryLabel,
           color = "on_surface_variant", fontSize = 9, maxLines = 1,
         }),
       }),
-      asString(entry.template):find("{{", 1, true) ~= nil and ui.label({
+      item.needsInput and ui.label({
         text = tr("panel.command_library.requires_input"), color = "tertiary", fontSize = 9,
       }) or ui.label({ text = tr("panel.command_library.ready"), color = "secondary", fontSize = 9 }),
       ui.button({
@@ -1676,7 +1804,7 @@ local function creatorForm(index)
         text = creatorBusy and tr("panel.creator.saving")
           or tr(isEditing and "panel.editor.save" or "panel.creator.save"),
         glyph = "device-floppy", variant = "primary", controlSize = "sm",
-        enabled = creatorCanSave(index), onClick = "onCreatorSave",
+        enabled = creatorCanSave(index, true, conflict), onClick = "onCreatorSave",
       }),
     }),
   })
@@ -2144,7 +2272,7 @@ local function hiddenCallback(bindId, operation)
 end
 
 local function editBindActions(bind, categoryName)
-  if not editorMode then return {} end
+  if not editorMode or creatorOpen then return {} end
   local actions = {}
   if bindCategoryMovable(bind) then
     actions[#actions + 1] = ui.dragSource({
@@ -2302,7 +2430,10 @@ local function bindRow(bind, categoryName, columnCount, rowIndex)
 end
 
 local function reorderInsertionZone(bind, placement)
-  if not editorMode or not bindCategoryMovable(bind) then return nil end
+  if not editorMode or creatorOpen or creatorBusy or renamingCategoryId ~= ""
+    or not bindCategoryMovable(bind) then
+    return nil
+  end
   return ui.dropZone({
     key = "reorder-" .. placement .. "-" .. asString(bind.id),
     accepts = { DND_BIND_TYPE },
@@ -2312,7 +2443,7 @@ local function reorderInsertionZone(bind, placement)
     radius = 8,
     expandOnDrag = true,
     hitSlop = 64,
-    enabled = not creatorBusy and not creatorOpen and renamingCategoryId == "",
+    enabled = true,
   }, {})
 end
 
@@ -2413,7 +2544,7 @@ local function categoryCard(category, columnCount)
   local categoryName = asString(category.name, tr("panel.uncategorized"))
   local categoryId = asString(category.id, categoryName)
   local isRenaming = editorMode and renamingCategoryId == categoryId
-  local canRename = categoryRenameable(category)
+  local canRename = editorMode and not creatorOpen and categoryRenameable(category)
   local header
   if isRenaming then
     local nextName = noctalia.string.trim(renamingCategoryValue)
@@ -2501,7 +2632,7 @@ local function categoryCard(category, columnCount)
     border = "outline_variant",
     borderWidth = 1,
   }
-  if editorMode and categoryCanAcceptDrop(categoryName) then
+  if editorMode and not creatorOpen and categoryCanAcceptDrop(categoryName) then
     props.accepts = { DND_BIND_TYPE }
     props.value = categoryName
     props.onDrop = "onBindDropped"
@@ -2868,6 +2999,10 @@ end)
 
 function onOpen(_context)
   clearHostValueCaches()
+  -- Building the searchable command catalog is a one-time cost; do it while
+  -- opening the panel so toggling/filtering the picker stays inside one
+  -- callback budget.
+  commandLibraryMeta()
   local configuredLayout = asString(cfg("keyboard_layout"), "100")
   keyboardLayoutId = KEYBOARD_LAYOUTS[configuredLayout] ~= nil and configuredLayout or "100"
   local current = noctalia.state.get(SNAPSHOT_KEY)
