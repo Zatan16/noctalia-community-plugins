@@ -1994,8 +1994,8 @@ local function creatorForm(index)
         fontSize = 9, maxLines = 2, flexGrow = 1,
       }),
     }),
-    commandLibraryOpen and actions or commandLibrary,
-    commandLibraryOpen and commandLibrary or actions,
+    actions,
+    commandLibrary,
   })
 end
 

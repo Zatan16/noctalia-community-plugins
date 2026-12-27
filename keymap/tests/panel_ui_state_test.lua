@@ -375,6 +375,22 @@ local pickerShared = {
 local pickerPanel = loadPanel(pickerShared)
 pickerPanel.env.onOpen({})
 pickerPanel.env.onCreatorToggle()
+local closedNodeIndex = 0
+local closedCancelIndex = nil
+local closedPlaceholderIndex = nil
+walk(pickerPanel.tree(), function(node)
+  closedNodeIndex = closedNodeIndex + 1
+  if node.type == "button" and node.props.text == translate("panel.creator.cancel") then
+    closedCancelIndex = closedNodeIndex
+  elseif node.type == "row" and node.props.visible == false
+    and closedCancelIndex ~= nil and closedNodeIndex > closedCancelIndex
+    and closedPlaceholderIndex == nil then
+    closedPlaceholderIndex = closedNodeIndex
+  end
+end)
+assert(closedCancelIndex ~= nil, "cancel button missing before picker opens")
+assert(closedPlaceholderIndex ~= nil and closedCancelIndex < closedPlaceholderIndex,
+  "form actions must stay before the hidden picker placeholder")
 pickerPanel.env.onCommandLibraryToggle()
 pickerPanel.env.onCommandLibraryQueryChanged("scratchpad")
 local useButtons = {}
