@@ -355,7 +355,7 @@ local confirmButton = assert(
 )
 assert(confirmButton.props.variant == "destructive", "delete confirmation state was not restored")
 
--- The command picker shows every matching command in a bounded scroll area.
+-- The command picker shows every matching command inside the panel scroll area.
 local scratchEntries = {}
 for index = 1, 9 do
   scratchEntries[#scratchEntries + 1] = {
@@ -390,8 +390,9 @@ walk(pickerPanel.tree(), function(node)
   end
 end)
 assert(#useButtons == 9, "picker did not render all matching commands: " .. tostring(#useButtons))
-assert(scrollNode ~= nil, "picker results are not inside a scroll container")
-assert(scrollNode.props.height == 222, "picker scroll area did not get a bounded height")
+assert(scrollNode ~= nil, "panel content is not inside a scroll container")
+assert(scrollNode.props.flexGrow == 1 and scrollNode.props.height == nil,
+  "panel scroll should fill the remaining panel height without a fixed height")
 assert(countLabel == "panel.command_library.showing", "picker count label mismatch: " .. tostring(countLabel))
 useButtons[9].props.onClick()
 local selectedCommand = assert(findInput(pickerPanel.tree(), "creator-command-"), "command input missing after use")
@@ -417,7 +418,7 @@ walk(singlePanel.tree(), function(node)
   end
 end)
 assert(singleScroll ~= nil and singleScroll.props.height == nil,
-  "single picker result should not force a bounded scroll height")
+  "single picker result should still use the panel scroll area")
 assert(singleLabel == "panel.command_library.showing_one", "single result label mismatch: " .. tostring(singleLabel))
 
 -- Large result sets exceed the host's 256-child container limit, so rows are

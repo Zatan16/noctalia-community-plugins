@@ -1820,10 +1820,7 @@ local function commandLibraryNode()
       ),
       color = "on_surface_variant", fontSize = 9,
     }),
-    ui.scroll(
-      { gap = 3, height = #matches > 6 and 222 or nil, align = "stretch" },
-      resultGroups
-    ),
+    ui.column({ gap = 3, align = "stretch" }, resultGroups),
   })
 end
 
@@ -2038,21 +2035,19 @@ local function keyboardBody()
     summary = summary .. " · " .. tr("panel.keyboard.outside", { count = unmapped })
   end
 
-  return ui.scroll({ flexGrow = 1 }, {
-    ui.column({ gap = 9, align = "stretch" }, {
-      keyboardLayerToolbar(),
-      ui.label({ text = summary, color = "on_surface_variant", fontSize = 10, textAlign = "center" }),
-      ui.column({
-        gap = KEYBOARD_GAP,
-        padding = 10,
-        radius = 13,
-        fill = colorWithOpacity(cfg("card_color"), "surface_container", 0.18),
-        border = "outline_variant",
-        borderWidth = 1,
-        align = "center",
-      }, keyboardRows),
-      creatorOpen and creatorForm(index) or selectedKeyDetails(index),
-    }),
+  return ui.column({ gap = 9, align = "stretch" }, {
+    keyboardLayerToolbar(),
+    ui.label({ text = summary, color = "on_surface_variant", fontSize = 10, textAlign = "center" }),
+    ui.column({
+      gap = KEYBOARD_GAP,
+      padding = 10,
+      radius = 13,
+      fill = colorWithOpacity(cfg("card_color"), "surface_container", 0.18),
+      border = "outline_variant",
+      borderWidth = 1,
+      align = "center",
+    }, keyboardRows),
+    creatorOpen and creatorForm(index) or selectedKeyDetails(index),
   })
 end
 
@@ -2872,9 +2867,7 @@ local function readyBody(categories, requestedColumns)
   if #columnNodes > 0 then
     content[#content + 1] = ui.row({ gap = 12, align = "start" }, columnNodes)
   end
-  return ui.scroll({ flexGrow = 1, gap = 0 }, {
-    ui.column({ gap = 12, align = "stretch" }, content),
-  })
+  return ui.column({ gap = 12, align = "stretch" }, content)
 end
 
 local function statusBody(status, errorText)
@@ -3104,17 +3097,25 @@ render = function()
     header(),
     ui.separator({ orientation = "horizontal", color = "outline_variant", opacity = 0.65 }),
   }
-  if viewMode == "list" then
-    children[#children + 1] = searchBar(categories)
+  if status == "ready" then
+    local content = {}
+    if viewMode == "list" then
+      content[#content + 1] = searchBar(categories)
+    end
+    if viewMode == "list" and creatorOpen then
+      content[#content + 1] = creatorForm(keyboardIndex())
+    end
+    local warning = warningsBanner()
+    if warning ~= nil then
+      content[#content + 1] = warning
+    end
+    content[#content + 1] = body
+    children[#children + 1] = ui.scroll({ flexGrow = 1, gap = 0 }, {
+      ui.column({ gap = 12, align = "stretch" }, content),
+    })
+  else
+    children[#children + 1] = body
   end
-  if viewMode == "list" and creatorOpen and status == "ready" then
-    children[#children + 1] = creatorForm(keyboardIndex())
-  end
-  local warning = warningsBanner()
-  if warning ~= nil and status == "ready" then
-    children[#children + 1] = warning
-  end
-  children[#children + 1] = body
   panel.render(ui.column({ flexGrow = 1, gap = 12, align = "stretch" }, children))
 end
 
