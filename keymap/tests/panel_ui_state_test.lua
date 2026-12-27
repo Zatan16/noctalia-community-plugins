@@ -380,13 +380,23 @@ pickerPanel.env.onCommandLibraryQueryChanged("scratchpad")
 local useButtons = {}
 local scrollNode = nil
 local countLabel = nil
+local nodeIndex = 0
+local cancelIndex = nil
+local saveIndex = nil
+local firstUseIndex = nil
 walk(pickerPanel.tree(), function(node)
+  nodeIndex = nodeIndex + 1
   if node.type == "button" and node.props.text == translate("panel.command_library.use") then
     useButtons[#useButtons + 1] = node
+    if firstUseIndex == nil then firstUseIndex = nodeIndex end
   elseif node.type == "scroll" then
     scrollNode = node
   elseif node.type == "label" and node.props.text == "panel.command_library.showing" then
     countLabel = node.props.text
+  elseif node.type == "button" and node.props.text == translate("panel.creator.cancel") then
+    cancelIndex = nodeIndex
+  elseif node.type == "button" and node.props.text == translate("panel.creator.save") then
+    saveIndex = nodeIndex
   end
 end)
 assert(#useButtons == 9, "picker did not render all matching commands: " .. tostring(#useButtons))
@@ -394,6 +404,10 @@ assert(scrollNode ~= nil, "panel content is not inside a scroll container")
 assert(scrollNode.props.flexGrow == 1 and scrollNode.props.height == nil,
   "panel scroll should fill the remaining panel height without a fixed height")
 assert(countLabel == "panel.command_library.showing", "picker count label mismatch: " .. tostring(countLabel))
+assert(cancelIndex ~= nil and saveIndex ~= nil and firstUseIndex ~= nil,
+  "form action buttons or picker results missing")
+assert(cancelIndex < firstUseIndex and saveIndex < firstUseIndex,
+  "cancel and save buttons must stay above the open picker results")
 useButtons[9].props.onClick()
 local selectedCommand = assert(findInput(pickerPanel.tree(), "creator-command-"), "command input missing after use")
 assert(selectedCommand.props.value == "scratchpad-action-9 {{scratchpad}}", "last picker result did not apply")

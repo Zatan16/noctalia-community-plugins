@@ -1863,6 +1863,22 @@ local function creatorForm(index)
     onChange = "onCreatorCategoryChanged",
   })
 
+  local actions = ui.row({ gap = 8, align = "center" }, {
+    ui.label({
+      text = statusText,
+      color = (conflict ~= nil or creatorError ~= "") and "error" or "on_surface_variant",
+      fontSize = 10, maxLines = 2, flexGrow = 1,
+    }),
+    ui.button({ text = tr("panel.creator.cancel"), variant = "ghost", controlSize = "sm", onClick = "onCreatorCancel" }),
+    ui.button({
+      text = creatorBusy and tr("panel.creator.saving")
+        or tr(isEditing and "panel.editor.save" or "panel.creator.save"),
+      glyph = "device-floppy", variant = "primary", controlSize = "sm",
+      enabled = creatorCanSave(index, true, conflict), onClick = "onCreatorSave",
+    }),
+  })
+  local commandLibrary = commandLibraryNode()
+
   return ui.column({
     paddingH = 12,
     paddingV = 10,
@@ -1978,21 +1994,8 @@ local function creatorForm(index)
         fontSize = 9, maxLines = 2, flexGrow = 1,
       }),
     }),
-    commandLibraryNode(),
-    ui.row({ gap = 8, align = "center" }, {
-      ui.label({
-        text = statusText,
-        color = (conflict ~= nil or creatorError ~= "") and "error" or "on_surface_variant",
-        fontSize = 10, maxLines = 2, flexGrow = 1,
-      }),
-      ui.button({ text = tr("panel.creator.cancel"), variant = "ghost", controlSize = "sm", onClick = "onCreatorCancel" }),
-      ui.button({
-        text = creatorBusy and tr("panel.creator.saving")
-          or tr(isEditing and "panel.editor.save" or "panel.creator.save"),
-        glyph = "device-floppy", variant = "primary", controlSize = "sm",
-        enabled = creatorCanSave(index, true, conflict), onClick = "onCreatorSave",
-      }),
-    }),
+    commandLibraryOpen and actions or commandLibrary,
+    commandLibraryOpen and commandLibrary or actions,
   })
 end
 
