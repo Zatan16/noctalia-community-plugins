@@ -10,6 +10,36 @@ a Noctalia panel, without opening the scripts folder by hand.
 | ID | `zatan16/luciole-scripts-store` |
 | Entries | Panel: `panel`; bar widget: `widget`; documentation layer: `doc` |
 
+## Install
+
+This repository is a Noctalia plugin source. Its root `catalog.toml` indexes
+the single plugin in `luciole-scripts-store/`.
+
+1. Add the repository as a source and refresh it:
+
+   ```sh
+   noctalia msg plugins source add luciole-scripts-store git https://github.com/Zatan16/luciole-scripts-store
+   noctalia msg plugins update luciole-scripts-store
+   ```
+
+   For a local checkout, add its path instead:
+
+   ```sh
+   noctalia msg plugins source add luciole-scripts-store path /path/to/luciole-scripts-store
+   ```
+
+2. Enable the plugin:
+
+   ```sh
+   noctalia msg plugins enable zatan16/luciole-scripts-store
+   ```
+
+3. Open the panel from the bar widget, a Noctalia keybind, or:
+
+   ```sh
+   noctalia msg panel-toggle zatan16/luciole-scripts-store:panel
+   ```
+
 ## Requirements
 
 The plugin needs the standard `sh`, `stat`, `chmod`, and `ln` commands. Opening
@@ -61,8 +91,9 @@ that is linked here.
   Umbriel IPC to reuse the current window; `luciole` for the new-window
   fallback; `sshfs` (with the phone's Filesystem plugin enabled) for mounting.
   [Read the guide](readme/Browse%20KDE%20Connect%20Device.md).
-- **File Options** converts, compresses, resizes, rotates, crops, merges, and
-  organizes selected files and folders. Its crop dialog supports pixel nudging,
+- **File Options** converts, compresses, resizes, rotates, crops, merges, OCRs,
+  and organizes selected files and folders. Image OCR writes searchable PDFs.
+  Its crop dialog supports pixel nudging,
   Shift+arrow resizing, draggable handles with move/resize cursors, aspect-ratio
   presets, and batch reuse for same-size images; **Resize images** offers
   percentage, max-long-edge, and exact-size presets; merge-order grids prepare

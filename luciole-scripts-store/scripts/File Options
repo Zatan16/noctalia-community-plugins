@@ -3,6 +3,7 @@
 
 state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/luciole"
 OCR_LANG="eng"
+OCR_IMAGE_DPI=300
 BIG=33554432
 
 # ==============================================================================
@@ -2524,7 +2525,8 @@ Compress images
 Rotate images
 Crop images
 Resize images
-Convert image format"
+Convert image format
+OCR images"
   [ $# -ge 2 ] && actions="Merge images into PDF
 $actions"
 
@@ -2533,6 +2535,7 @@ $actions"
   case "$action" in
     "Merge images into PDF"|"Convert images to individual PDFs") need img2pdf ;;
     "Compress images") need convert ;;
+    "OCR images") need ocrmypdf ;;
     "Rotate images")
       need_imagemagick
       rotation=$(pick image-rotate-usage "Rotate Images" "90 clockwise
@@ -2696,6 +2699,27 @@ EOF
         "Convert image format")
           out=$(unique_file "$dir/$base.$img_fmt") || { fail=$((fail + 1)); continue; }
           magick "$f" "$img_fmt:$out"
+          ;;
+        "OCR images")
+          out=$(unique_file "$dir/$base-ocr.pdf") \
+            || { fail=$((fail + 1)); continue; }
+          setsid ocrmypdf --skip-text -l "$OCR_LANG" --image-dpi "$OCR_IMAGE_DPI" \
+            "$f" "$out" >/dev/null 2>&1 &
+          track "$!" measure_none; rc=$?
+          if [ "$rc" -eq 0 ] && [ -s "$out" ]; then
+            ok=$((ok + 1))
+            printf '%s\000' "$f" >> "$list"
+          elif [ "$cancelled" = 1 ]; then
+            rm -f "$out"
+            skip=$((skip + 1))
+            notify "$tool_title" "OCR cancelled"
+            break
+          else
+            rm -f "$out"
+            fail=$((fail + 1))
+            notify "$tool_title" "OCR failed: $label"
+          fi
+          continue
           ;;
       esac
       rc=$?

@@ -64,6 +64,11 @@ conversions skip a file whose target name already exists.
   dimensions would be unchanged; originals are untouched.
 - **Convert image format** asks for a format ImageMagick can write, then writes
   `<name>.<format>`.
+- **OCR images** runs `ocrmypdf --skip-text -l eng --image-dpi 300` into
+  `<name>-ocr.pdf`, producing a searchable PDF while leaving the original image
+  untouched. The language and nominal DPI are fixed at the top of the script
+  (`OCR_LANG`, `OCR_IMAGE_DPI`). Unreadable or unsupported images are counted as
+  failed and their partial output is removed.
 
 ## Video and audio
 
@@ -164,7 +169,7 @@ and keeps its mode.
 
 After a successful batch that produced new files, the completion notification
 offers **Move originals to Trash** for the source files. This is available for
-image merge, conversion, compression, resizing, cropping, and format
+image merge, conversion, compression, resizing, cropping, OCR, and format
 conversion, media conversion, PDF merge/compress/OCR/split/rotate, and folder
 compression and merging. It is not offered for **Rotate images** because that
 action replaces the original in place, nor for PDF extract actions whose output
@@ -184,7 +189,7 @@ failing silently.
 | Task | Commands |
 | --- | --- |
 | Notifications, Cancel, and Trash actions | `busctl`, `dbus-monitor` |
-| Images | `img2pdf`, `convert` (ImageMagick 6), `magick` (ImageMagick 7) |
+| Images | `img2pdf`, `convert` (ImageMagick 6), `magick` (ImageMagick 7), `ocrmypdf` (OCR) |
 | Crop or resize images, or choose image merge order in a grid | ImageMagick and `python3` with PyGObject and GTK 3 |
 | Choose PDF merge order in a grid | `pdftoppm` and `python3` with PyGObject and GTK 3 |
 | Video and audio | `ffmpeg`, `ffprobe` |
